@@ -28,4 +28,4 @@ body: |
   you flip it open. Playtest a draft with `tapestry start <templateId> <level>`
   (admin/builder can start a draft; players cannot see it until it is open).
 keywords: [mint, oracle, admin, bake, template, thread, flip, draft, open]
-see_also: [tapestry, solo]
+see_also: [solo]
