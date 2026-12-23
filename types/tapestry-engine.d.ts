@@ -383,9 +383,17 @@ declare module "@tapestry/engine" {
   // ---------------------------------------------------------------------------
   export const quests: {
     abandon(...args: any[]): any;
+    /** Every option of a pick-one choice: { id, name, giver, say, status }. */
+    getChoice(entityId: string, choiceId: string): any[];
     getState(...args: any[]): any;
+    /** "unknown" | "locked" | "open" | "active" | "done" | "closed". */
+    getStatus(entityId: string, questId: string): string;
     hasQuestMarker(...args: any[]): any;
     offer(...args: any[]): any;
+    /** Adds a word quest files can use in an if: block. */
+    registerCheck(name: string, handler: (entityId: string, argument: any, pack: string) => boolean, options?: { override?: boolean }): void;
+    /** Adds a word quest files can use in on_accept, do: and rewards. */
+    registerEffect(name: string, handler: (entityId: string, argument: any, pack: string) => void, options?: { override?: boolean }): void;
     registerScript(...args: any[]): any;
     [key: string]: any;
   };

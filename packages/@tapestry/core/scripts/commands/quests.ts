@@ -33,7 +33,14 @@ function handleQuestList(actor) {
         return;
     }
 
-    const sections = active.map(q => ({ rows: questRows(q, actor.entityId, false) }));
+    // The main quest line leads, with its next unfinished step called out on top.
+    const ordered = active.filter(q => q.type === 'main').concat(active.filter(q => q.type !== 'main'));
+    const sections: any[] = ordered.map(q => ({ rows: questRows(q, actor.entityId, false) }));
+    const main = ordered[0].type === 'main' ? ordered[0] : null;
+    const next = main ? main.objectives.find(o => !o.complete) : null;
+    if (next) {
+        sections.unshift({ rows: [{ type: 'text', content: ' Next: ' + next.description, wrap: true }] });
+    }
     actor.send('\r\n' + tapestry.ui.panel({ forEntity: actor.entityId, sections }) + '\r\n');
 }
 

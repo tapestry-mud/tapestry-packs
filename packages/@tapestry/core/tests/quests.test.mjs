@@ -25,3 +25,37 @@ for (const subcommand of [undefined, "four"]) {
         assert.equal(matches[0].wrap, true);
     });
 }
+
+test("the list leads with the main quest and its next unfinished step", () => {
+    const side = { name:"Four Toes", type:"side", stageIndex:0, stageCount:1, stageDescription:"",
+        objectives:[{description:"TRACK at the ford.", current:0, required:1}] };
+    const main = { name:"A Place in the First Dance", type:"main", stageIndex:0, stageCount:2, stageDescription:"",
+        objectives:[
+            {description:"Win the ribbon.", current:1, required:1, complete:true},
+            {description:"Take an apprenticeship.", current:0, required:1}
+        ] };
+    let command, panel;
+    runInNewContext(script, { tapestry:{
+        commands:{ register:definition => { command = definition; } },
+        quests:{ getState:() => ({active:[side, main]}) },
+        ui:{ width:() => 80, panel:spec => { panel = spec; return ""; } }
+    }});
+    command.handler({entityId:"hunter",send(){}}, {});
+    const first = panel.sections[0].rows.map(r => r.content || r.left);
+    assert.equal(first[0].trim(), "Next: Take an apprenticeship.");
+    assert.match(panel.sections[1].rows[0].left, /First Dance/);
+    assert.match(panel.sections[2].rows[0].left, /Four Toes/);
+});
+
+test("with no main quest the list has no next step line", () => {
+    const side = { name:"Four Toes", type:"side", stageIndex:0, stageCount:1, stageDescription:"",
+        objectives:[{description:"TRACK at the ford.", current:0, required:1}] };
+    let command, panel;
+    runInNewContext(script, { tapestry:{
+        commands:{ register:definition => { command = definition; } },
+        quests:{ getState:() => ({active:[side]}) },
+        ui:{ width:() => 80, panel:spec => { panel = spec; return ""; } }
+    }});
+    command.handler({entityId:"hunter",send(){}}, {});
+    assert.equal(panel.sections.length, 1);
+});
