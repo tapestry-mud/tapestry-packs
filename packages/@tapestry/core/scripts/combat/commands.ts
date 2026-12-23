@@ -17,6 +17,8 @@ tapestry.commands.register({
         var result = tapestry.combat.engage(player.entityId, target.id);
         if (result === "no_kill") {
             player.send("You can't attack " + target.name + ".\r\n");
+        } else if (result === "trainer-busy") {
+            player.send("One fighter at a time. Wait for the drill to finish.\r\n");
         } else if (result === "safe-room") {
             player.send("You can't fight here.\r\n");
         } else if (result === "already-fighting") {

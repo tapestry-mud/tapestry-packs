@@ -39,6 +39,7 @@ import { getTemplate, registerTemplate, type ThreadTemplate } from "./template-r
 import { clearAreaCaches } from "./area-teardown.js";
 import { runEntryRoomId, RUN_NAMESPACE } from "./run-entry.js";
 import { furthestLandmarkIndex } from "./lair.js";
+import { publicTemplate, markPublicReady, isPublicRun, openPublicRun, publicAdmission } from "./public-run.js";
 import { initSeal, objectiveLine } from "./seal.js";
 import { normalRunLevel, unravelingRunLevel, type PortalBand } from "./level-resolution.js";
 
@@ -516,6 +517,11 @@ function readTargetRooms(areaId: string): number {
 // ---------------------------------------------------------------------------
 
 export function teardownRun(playerId: string, runAreaId: string): boolean {
+    if (isPublicRun(runAreaId)) {
+        tapestry.world.setProperty(playerId, "oracle_active_run", "");
+        tapestry.returnaddress.clear(playerId);
+        return true;
+    }
     const swept = (tapestry as any).authoring.deleteArea(runAreaId);
     if (!swept) {
         (tapestry as any).system?.warn("[oracle] teardownRun: sweep failed for " + runAreaId + " (player " + playerId + "); oracle_active_run left untouched.");
@@ -572,6 +578,9 @@ function teardownActiveRunOnExit(entityId: string | undefined): void {
 // ---------------------------------------------------------------------------
 // startRun
 //
+// Optional public destinations reuse the area's NPCs and seal. A player
+// owns only their individual entry and exit records. Private runs retain
+// the original per-player lifecycle below.
 // Per-player run start: numeric, no LLM. The level DIAL is deleted (spec 2.1) -
 // entry is walking through a portal, so there is no argument to supply and no band
 // window to validate against a typed number. The caller (threadwalker's portal
@@ -590,7 +599,8 @@ export function startRun(
     templateId: string,
     band: PortalBand,
     mode: "normal" | "unraveling",
-    returnRoomId: string
+    returnRoomId: string,
+    shared = false
 ): boolean {
     const tpl = getTemplate(templateId);
     if (!tpl) {
@@ -620,6 +630,13 @@ export function startRun(
 
     const priorRaw = (tapestry as any).world.getProperty(playerId, "oracle_active_run");
     if (priorRaw) {
+        const previous = String(priorRaw).split("|")[0];
+        if (isPublicRun(previous) && publicAdmission(previous) === "forming") {
+            actor.send("The passage is still forming.\r\n");
+            return false;
+        }
+    }
+    if (priorRaw) {
         const priorAreaId = String(priorRaw).split("|")[0];
         if (priorAreaId) {
             const torn = teardownRun(playerId, priorAreaId);
@@ -630,7 +647,26 @@ export function startRun(
         }
     }
 
-    const runSlug = "oracle-run-" + (tpl.seed >>> 0).toString(16) + "-" + simpleHash(String(playerId)).toString(16);
+    const isShared = shared && mode === "normal";
+    const runSlug = isShared
+        ? "oracle-run-public-" + simpleHash(templateId).toString(16) + "-" + (tpl.seed >>> 0).toString(16)
+        : "oracle-run-" + (tpl.seed >>> 0).toString(16) + "-" + simpleHash(String(playerId)).toString(16);
+    const admission = isShared ? publicAdmission(runSlug) : "create";
+    if (admission === "forming") {
+        actor.send("The passage is forming. Try the door again in a moment.\r\n");
+        return false;
+    }
+    if (admission === "wait") {
+        actor.send("This thread is complete. The door will reopen when everyone inside leaves.\r\n");
+        return false;
+    }
+    if (admission === "reset") {
+        if (!(tapestry as any).authoring.deleteArea(runSlug)) {
+            actor.send("The door is still settling. Try again in a moment.\r\n");
+            return false;
+        }
+        clearAreaCaches(runSlug);
+    }
     const entryRoomId = runEntryRoomId(runSlug);
 
     tapestry.returnaddress.set(String(playerId), returnRoomId);
@@ -644,7 +680,22 @@ export function startRun(
     (tapestry as any).world.setProperty(playerId, "oracle_run_template", templateId);
     (tapestry as any).world.setProperty(playerId, "oracle_run_return", returnRoomId);
 
-    instantiateRunArea(actor, tpl, runSlug, level);
+    if (admission === "join") {
+        if (!tapestry.world.getRoomName(entryRoomId) || !tapestry.world.teleportEntity(playerId, entryRoomId)) {
+            teardownRun(playerId, runSlug);
+            actor.send("The passage has not formed yet. Try again shortly.\r\n");
+            return false;
+        }
+        tapestry.admin.executeAs(playerId, "look");
+        actor.send(objectiveLine(runSlug) + "\r\n");
+        tapestry.world.sendToRoom(entryRoomId, actor.name + " steps through the shared door.\r\n");
+        return true;
+    }
+    if (isShared) {
+        openPublicRun(runSlug, templateId);
+        tapestry.events.publish("thread.shared.opened", { areaId: runSlug, templateId });
+    }
+    instantiateRunArea(actor, tpl, runSlug, isShared ? band.min : level);
     return true;
 }
 
@@ -673,6 +724,7 @@ function instantiateRunArea(
     level: number
 ): void {
     const playerId = actor.entityId;
+    const origin = actor.roomId;
 
     // Register the RUN_NAMESPACE destination pack before minting rooms into it -
     // createRoom only accepts a registered namespace (the same createPack step
@@ -697,11 +749,11 @@ function instantiateRunArea(
         ? templateArea.theme
         : tpl.name;
     tapestry.authoring.setAreaTheme(runSlug, theme);
-    tapestry.authoring.setAreaShort(runSlug, "A thread, level " + tpl.bandFloor + "-" + tpl.bandCap + ".");
-    tapestry.authoring.setAreaDescription(
-        runSlug,
-        "The " + tpl.name + " unfolds before you. Levels " + tpl.bandFloor + " to " + tpl.bandCap + "."
-    );
+    const levelLabel = tpl.bandFloor === tpl.bandCap
+        ? "Level " + tpl.bandFloor
+        : "Levels " + tpl.bandFloor + " to " + tpl.bandCap;
+    tapestry.authoring.setAreaShort(runSlug, tpl.name + ". " + levelLabel + ".");
+    tapestry.authoring.setAreaDescription(runSlug, tpl.name + " unfolds before you. " + levelLabel + ".");
 
     copyTemplateTables(tpl.templateId, runSlug);
     const targetRooms = readTargetRooms(runSlug);
@@ -741,6 +793,22 @@ function instantiateRunArea(
     const entryRoomId = runEntryRoomId(runSlug);
     mintAreaGeometry(state, function (): void {
         populateEntry(runSlug, entryRoomId);
+        if (isPublicRun(runSlug)) {
+            markPublicReady(runSlug);
+            // The visitor may have moved or recalled while the rooms were being minted.
+            if (String(tapestry.world.getProperty(playerId, "oracle_active_run") || "").split("|")[0] !== runSlug) {
+                return;
+            }
+            if (tapestry.world.getEntityRoomId(playerId) !== origin ||
+                !tapestry.world.getRoomName(entryRoomId) || !tapestry.world.teleportEntity(playerId, entryRoomId)) {
+                teardownRun(playerId, runSlug);
+                return;
+            }
+            actor.send("The weave gives like water. You step through.\r\n");
+            tapestry.admin.executeAs(playerId, "look");
+            actor.send(objectiveLine(runSlug) + "\r\n");
+            return;
+        }
         // Short transit beat, then the teleport. The teleport belongs in
         // onComplete and never at cutscene start (weaver-opener.js:66's warning):
         // a player who disconnects mid-beat must not land inside a run they never
@@ -791,3 +859,21 @@ export function simpleHash(s: string): number {
     }
     return h;
 }
+
+// A save may point into an authored area after its in-memory NPCs were
+// lost on restart. Send that visitor back through their own safe door.
+tapestry.events.on("player.login", function (evt: any): void {
+    const id = evt.sourceEntityId;
+    if (!id) { return; }
+    const areaId = String(tapestry.world.getProperty(id, "oracle_active_run") || "").split("|")[0];
+    if (!isPublicRun(areaId)) { return; }
+    const current = String(tapestry.world.getEntityRoomId(id) || "");
+    if (current.startsWith(RUN_NAMESPACE + ":" + areaId + "-")) {
+        if (publicTemplate(areaId)) { return; }
+        const home = String(tapestry.world.getProperty(id, "oracle_run_return") || "");
+        if (!home || !tapestry.world.getRoomName(home) || !tapestry.world.teleportEntity(id, home)) { return; }
+        tapestry.world.send(id, "The thread has reformed since your last visit. You are back at the door.\r\n");
+        tapestry.world.sendRoomDescription(id);
+    }
+    teardownRun(id, areaId);
+});

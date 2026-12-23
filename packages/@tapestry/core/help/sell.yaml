@@ -5,8 +5,13 @@ role: "player"
 keywords: [trade, pawn, merchant, money, gold, unload]
 brief: "Sell an item to a shop."
 syntax:
-  - "sell [item]"
+  - "sell"
+  - "sell [item or offer number]"
 body: |
+  <highlight>SELL</highlight> alone lists offers for items in your pack. Use
+  <highlight>SELL 1</highlight> to accept the first offer. Ask again at each shop.
+  You can also use an item keyword or name, such as <highlight>SELL SWORD</highlight>.
+
   Sell removes an item from your inventory and gives you gold in return
   based on the shop's appraisal. The item must be in your inventory.
 

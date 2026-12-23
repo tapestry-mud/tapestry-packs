@@ -33,40 +33,36 @@ function handleQuestList(actor) {
         return;
     }
 
-    var sections = [];
+    const sections = active.map(q => ({ rows: questRows(q, actor.entityId, false) }));
+    actor.send('\r\n' + tapestry.ui.panel({ forEntity: actor.entityId, sections }) + '\r\n');
+}
 
-    active.forEach(function(q) {
-        var rows = [];
-        rows.push({ type: 'title', left: q.name + '  (' + (q.type || 'side') + ')' });
-
-        q.objectives.forEach(function(obj) {
-            if (obj.complete) {
-                rows.push({ type: 'text', content: '  [done] ' + obj.description });
-            } else {
-                rows.push({
-                    type: 'cell',
-                    cells: [
-                        { content: '  ' + obj.description, width: 'fill' },
-                        { content: '[' + obj.current + '/' + obj.required + ']', width: 12 }
-                    ]
-                });
-                if (obj.required > 1) {
-                    rows.push({
-                        type: 'cell',
-                        cells: [
-                            { content: '  ', width: 2 },
-                            { type: 'progress', value: obj.current, max: obj.required, width: 22 }
-                        ]
-                    });
-                }
-            }
-        });
-
-        sections.push({ rows: rows });
-    });
-
-    var output = tapestry.ui.panel({ sections: sections });
-    actor.send('\r\n' + output + '\r\n');
+function questRows(q, id, detail) {
+    const width = Math.min(80, tapestry.ui.width(id) || 80);
+    const rows: any[] = [];
+    function text(value) {
+        for (const line of value.split(/\r?\n/)) {
+            if (line.trim()) rows.push({ type: 'text', content: ' ' + line, wrap: true });
+        }
+    }
+    const title = q.name + '  (' + (q.type || 'side') + ')';
+    if (title.length <= width - 4) rows.push({ type: 'title', left: title });
+    else text(title);
+    if (detail) text('Stage ' + (q.stageIndex + 1) + ' of ' + q.stageCount);
+    if (q.stageDescription && !q.objectives.some(o => o.description === q.stageDescription)) {
+        text(q.stageDescription);
+    }
+    for (const obj of q.objectives) {
+        const progress = obj.complete ? '[done]' : '[' + obj.current + '/' + obj.required + ']';
+        text(progress + ' ' + obj.description);
+        if (!obj.complete && obj.required > 1) {
+            rows.push({ type: 'cell', cells: [
+                { content: ' ', width: 1 },
+                { type: 'progress', value: obj.current, max: obj.required, width: Math.min(28, width - 4) }
+            ] });
+        }
+    }
+    return rows;
 }
 
 function handleQuestDetail(actor, nameFragment) {
@@ -84,41 +80,8 @@ function handleQuestDetail(actor, nameFragment) {
         return;
     }
 
-    var rows = [];
-    rows.push({ type: 'title', left: match.name + '  (' + (match.type || 'side') + ')' });
-
-    if (match.stageDescription) {
-        rows.push({ type: 'text', content: '  ' + match.stageDescription });
-        rows.push({ type: 'text', content: '' });
-    }
-
-    rows.push({ type: 'text', content: '  Stage ' + (match.stageIndex + 1) + ' of ' + match.stageCount });
-    rows.push({ type: 'text', content: '' });
-
-    match.objectives.forEach(function(obj) {
-        if (obj.complete) {
-            rows.push({ type: 'text', content: '  [done] ' + obj.description });
-        } else {
-            rows.push({
-                type: 'cell',
-                cells: [
-                    { content: '  ' + obj.description, width: 'fill' },
-                    { content: '[' + obj.current + '/' + obj.required + ']', width: 12 }
-                ]
-            });
-            if (obj.required > 1) {
-                rows.push({
-                    type: 'cell',
-                    cells: [
-                        { content: '  ', width: 2 },
-                        { type: 'progress', value: obj.current, max: obj.required, width: 28 }
-                    ]
-                });
-            }
-        }
-    });
-
-    var output = tapestry.ui.panel({ sections: [{ rows: rows }] });
+    const rows = questRows(match, actor.entityId, true);
+    var output = tapestry.ui.panel({ forEntity: actor.entityId, sections: [{ rows }] });
     actor.send('\r\n' + output + '\r\n');
 }
 

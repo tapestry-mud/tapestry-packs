@@ -125,7 +125,16 @@ tapestry.events.on("combat.kill", function(event) {
         }
     }
 
-    var share = tapestry.progression.groupShare(playerCombatants.length);
+    // Opt-in for respawning sentries. Keep the full party divisor so an idle
+    // member's share cannot be transferred to the killer.
+    var participants = playerCombatants.length;
+    if (tapestry.world.hasTag(victimId, "active_xp")) {
+        const cutoff = tapestry.world.getCurrentTick() - 900;
+        const active = new Set(tapestry.world.getOnlinePlayers()
+            .filter(player => player.lastInputTick >= cutoff).map(player => player.id));
+        playerCombatants = playerCombatants.filter(id => active.has(id));
+    }
+    var share = tapestry.progression.groupShare(participants);
 
     for (var j = 0; j < playerCombatants.length; j++) {
         var playerId = playerCombatants[j];

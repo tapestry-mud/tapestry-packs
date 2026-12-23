@@ -1,4 +1,13 @@
 tags:
+  framed_read:
+    description: "Show readable text as a panel with one section per paragraph"
+    applies_to: [item]
+  active_xp:
+    description: "Only grant kill XP to players with input in the last 90 seconds"
+    applies_to: [npc]
+  manual_loot:
+    description: "Keep this mob's corpse for manual loot distribution"
+    applies_to: [npc]
   item:
     description: "Identifies entity as a pickupable/interactable item"
     applies_to: [item]

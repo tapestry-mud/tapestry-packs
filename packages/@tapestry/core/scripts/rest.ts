@@ -6,6 +6,6 @@ tapestry.events.on('entity.rest_state.changed', function(evt) {
 
     if (newState === 'awake' && reason === 'combat') {
         tapestry.world.send(entityId,
-            '<alert>You are attacked! You wake up!</alert>\r\n');
+            '<danger>You are attacked! You wake up!</danger>\r\n');
     }
 });

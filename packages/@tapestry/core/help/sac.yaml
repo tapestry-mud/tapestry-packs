@@ -1,10 +1,11 @@
-id: "sac"
-title: "Sac"
-category: "inventory"
-brief: "Sacrifice an item to gain experience."
+id: sac
+title: Sacrifice
+category: inventory
+role: player
+brief: Sacrifice a corpse.
 body: |
-  Sac destroys the target item and awards you a small amount of
-  experience in return. Use it to clear unwanted loot from your
-  inventory. The item is gone permanently after the sacrifice.
-keywords: [sac, sacrifice, experience, xp]
-see_also: [drop, inventory]
+  <highlight>SAC CORPSE</highlight> destroys the corpse and its remaining contents.
+  A mob corpse pays gold based on its level. Loot it first.
+  Player corpses with belongings cannot be sacrificed.
+keywords: [sac, sacrifice]
+see_also: [autosac, autoloot, get]

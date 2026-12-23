@@ -1,4 +1,5 @@
 import * as tapestry from "@tapestry/engine";
+import { itemDisplay } from "../core/item-display.js";
 
 tapestry.commands.register({
     name: 'inventory',
@@ -14,12 +15,8 @@ tapestry.commands.register({
             contentRows.push({ type: 'text', content: '  You are carrying nothing.' });
         } else {
             stacks.forEach(function(stack) {
-                var rarityTag = tapestry.rarity.formatInline(stack.rarityKey);
-                var essenceGlyph = tapestry.essence.format(stack.essenceKey);
-                var displayName = stack.name;
-                if (essenceGlyph) { displayName = displayName + ' ' + essenceGlyph; }
-                if (stack.quantity > 1) { displayName = displayName + ' (x' + stack.quantity + ')'; }
-                var line = rarityTag ? rarityTag + ' ' + displayName : displayName;
+                var line = itemDisplay(stack.name, stack.rarityKey, stack.essenceKey);
+                if (stack.quantity > 1) { line += ' (x' + stack.quantity + ')'; }
                 contentRows.push({ type: 'text', content: '  ' + line });
             });
         }

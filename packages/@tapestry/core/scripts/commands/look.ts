@@ -1,4 +1,5 @@
 import * as tapestry from "@tapestry/engine";
+import { itemDisplay } from "../core/item-display.js";
 import { conditionIndex, conditionText } from "../combat/condition.js";
 
 // Band logic lives in combat/condition.ts (B.2) - ONE ladder shared with the
@@ -50,7 +51,7 @@ function renderWornEquipment(actor, entityId, entityName) {
         if (s.empty) { continue; }
         var label = '[' + wornSlotPhrase(s.slot) + ']';
         if (label.length > labelWidth) { labelWidth = label.length; }
-        worn.push({ label: label, item: s.itemName });
+        worn.push({ label: label, item: itemDisplay(s.itemName, s.rarityKey, s.essenceKey) });
     }
     if (worn.length === 0) { return; }
 

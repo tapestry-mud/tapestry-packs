@@ -1,4 +1,16 @@
 properties:
+  autoloot:
+    description: "Take the contents of a fresh solo kill"
+    type: bool
+    applies_to: [player]
+  autosac:
+    description: "Sacrifice empty solo kills"
+    type: bool
+    applies_to: [player]
+  peek_cooldown_until:
+    description: "Unix time in milliseconds when the scout can attempt Peek again"
+    type: string
+    applies_to: [player]
   xp_value:
     description: "Experience points awarded when this mob is defeated"
     type: int
@@ -129,6 +141,11 @@ properties:
 
   swell_narration_countered:
     description: "Narration shown when the player counters the swell successfully"
+    type: string
+    applies_to: [npc]
+
+  swell_early_whiff:
+    description: "Set this impact message to make a counter during the wind-up consume the opening and take whiff damage"
     type: string
     applies_to: [npc]
 

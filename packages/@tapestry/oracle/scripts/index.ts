@@ -23,3 +23,5 @@ import "./commands/mint.js";
 // thread-item.ts, both internal oracle modules with no cross-pack export.
 export { startRun } from "./area-gen.js";
 export { heldThreadFor } from "./thread-item.js";
+
+export { creditPublicSupport } from "./public-run.js";

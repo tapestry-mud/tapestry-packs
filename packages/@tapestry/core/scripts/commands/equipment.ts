@@ -1,4 +1,5 @@
 import * as tapestry from "@tapestry/engine";
+import { itemDisplay } from "../core/item-display.js";
 
 tapestry.commands.register({
     name: 'equipment',
@@ -23,11 +24,7 @@ tapestry.commands.register({
                 if (s.empty) {
                     itemContent = '<subtle>' + emptyText + '</subtle>';
                 } else {
-                    var rarityTag = tapestry.rarity.formatInline(s.rarityKey);
-                    var essenceGlyph = tapestry.essence.format(s.essenceKey);
-                    itemContent = s.itemName;
-                    if (essenceGlyph) { itemContent = itemContent + ' ' + essenceGlyph; }
-                    if (rarityTag) { itemContent = rarityTag + ' ' + itemContent; }
+                    itemContent = itemDisplay(s.itemName, s.rarityKey, s.essenceKey);
                 }
 
                 contentRows.push({

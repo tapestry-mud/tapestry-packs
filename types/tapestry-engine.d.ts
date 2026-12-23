@@ -118,6 +118,7 @@ declare module "@tapestry/engine" {
   // combat
   // ---------------------------------------------------------------------------
   export const combat: {
+    tryExtendWindow(bossId: string, ticks: number): boolean;
     applyAC(...args: any[]): any;
     applyDamage(...args: any[]): any;
     engage(...args: any[]): any;
@@ -616,6 +617,7 @@ declare module "@tapestry/engine" {
     sendPrivate(...args: any[]): any;
     sendRoomDescription(...args: any[]): any;
     sendToAll(...args: any[]): any;
+    sendToArea(areaId: string, text: string, excludedRoomIds?: string[]): void;
     sendToRoom(...args: any[]): any;
     sendToRoomExcept(...args: any[]): any;
     sendToRoomExceptMany(...args: any[]): any;

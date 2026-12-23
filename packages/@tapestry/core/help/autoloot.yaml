@@ -1,0 +1,13 @@
+id: autoloot
+title: Autoloot
+category: inventory
+role: player
+brief: Take items automatically from your solo kills.
+body: |
+  Take items automatically from your solo kills.
+  <highlight>AUTOLOOT</highlight> toggles this preference. Add ON or OFF to set it.
+  It starts off and is saved per character. Grouped players, other
+  players in the room and mobs marked for manual loot skip both steps.
+  When both are on, loot comes first. Autosac leaves any remaining items
+  in their corpse. Player corpses are never processed automatically.
+see_also: [autosac, get, sac]

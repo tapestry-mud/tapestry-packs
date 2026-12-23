@@ -1,0 +1,13 @@
+id: autosac
+title: Autosac
+category: inventory
+role: player
+brief: Sacrifice empty solo kills automatically for gold.
+body: |
+  Sacrifice empty solo kills automatically for gold.
+  <highlight>AUTOSAC</highlight> toggles this preference. Add ON or OFF to set it.
+  It starts off and is saved per character. Grouped players, other
+  players in the room and mobs marked for manual loot skip both steps.
+  When both are on, loot comes first. Autosac leaves any remaining items
+  in their corpse. Player corpses are never processed automatically.
+see_also: [autoloot, get, sac]
