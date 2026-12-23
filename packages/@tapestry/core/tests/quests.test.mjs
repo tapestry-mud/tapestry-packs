@@ -59,3 +59,19 @@ test("with no main quest the list has no next step line", () => {
     command.handler({entityId:"hunter",send(){}}, {});
     assert.equal(panel.sections.length, 1);
 });
+
+test("a chapter of the quest line leads whatever its type says", () => {
+    const side = { name:"A Main Event", type:"main", chapter:false, stageIndex:0, stageCount:1, stageDescription:"",
+        objectives:[{description:"Not the line.", current:0, required:1}] };
+    const chapter = { name:"The Long Road", type:"story", chapter:true, stageIndex:0, stageCount:1, stageDescription:"",
+        objectives:[{description:"Walk north.", current:0, required:1}] };
+    let command, panel;
+    runInNewContext(script, { tapestry:{
+        commands:{ register:definition => { command = definition; } },
+        quests:{ getState:() => ({active:[side, chapter]}) },
+        ui:{ width:() => 80, panel:spec => { panel = spec; return ""; } }
+    }});
+    command.handler({entityId:"hunter",send(){}}, {});
+    assert.equal(panel.sections[0].rows[0].content.trim(), "Next: Walk north.");
+    assert.match(panel.sections[1].rows[0].left, /Long Road/);
+});

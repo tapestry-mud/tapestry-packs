@@ -33,10 +33,12 @@ function handleQuestList(actor) {
         return;
     }
 
-    // The main quest line leads, with its next unfinished step called out on top.
-    const ordered = active.filter(q => q.type === 'main').concat(active.filter(q => q.type !== 'main'));
+    // The main quest line leads, with its next unfinished step called out on top. The engine
+    // says which quests are chapters of a line. An older engine does not, so fall back to type.
+    const leads = q => q.chapter === undefined ? q.type === 'main' : q.chapter === true;
+    const ordered = active.filter(leads).concat(active.filter(q => !leads(q)));
     const sections: any[] = ordered.map(q => ({ rows: questRows(q, actor.entityId, false) }));
-    const main = ordered[0].type === 'main' ? ordered[0] : null;
+    const main = leads(ordered[0]) ? ordered[0] : null;
     const next = main ? main.objectives.find(o => !o.complete) : null;
     if (next) {
         sections.unshift({ rows: [{ type: 'text', content: ' Next: ' + next.description, wrap: true }] });
