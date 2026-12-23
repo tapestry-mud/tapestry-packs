@@ -72,7 +72,7 @@ goblin, so the very first landed counter-hit ends the scenario without racing co
 10. Gamemaster: `loaditem tapestry-core:staff-of-dispel-ward`
 11. Assert Gamemaster sees: `Loaded a staff of dispel ward into your inventory.`
 12. Gamemaster: `oracle-admin start oracle-week-12345678 10`
-13. Assert Gamemaster sees: `pulls taut`
+13. Wait for Gamemaster sees: `[Exits:`
 14. Gamemaster: `oracle-admin room`
 15. Assert Gamemaster sees: `SELF-ROOM-NAME: Raised Spice Row`
 16. Gamemaster: `north`

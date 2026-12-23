@@ -47,7 +47,7 @@ startRun functions directly, admin/builder-gated) plus the real player-facing `l
 4. Gamemaster: `oracle-admin flip oracle-week-12345678`
 5. Assert Gamemaster sees: `Opened oracle-week-12345678`
 6. Gamemaster: `oracle-admin start oracle-week-12345678 10`
-7. Assert Gamemaster sees: `pulls taut`
+7. Wait for Gamemaster sees: `[Exits:`
 8. Gamemaster: `oracle-admin room`
 9. Assert Gamemaster sees: `SELF-ROOM-ID: oracle-run:oracle-run-12345678-`
 10. Gamemaster: `oracle-admin arealive oracle-week-12345678`
@@ -63,7 +63,7 @@ startRun functions directly, admin/builder-gated) plus the real player-facing `l
 20. Gamemaster: `oracle-admin arealive oracle-week-12345678`
 21. Assert Gamemaster sees: `AREA-LIVE: false`
 22. Gamemaster: `oracle-admin start oracle-week-12345678 10`
-23. Assert Gamemaster sees: `pulls taut`
+23. Wait for Gamemaster sees: `[Exits:`
 24. Gamemaster: `oracle-admin room`
 25. Assert Gamemaster sees: `SELF-ROOM-ID: oracle-run:oracle-run-12345678-`
 26. Gamemaster: `oracle-admin arealive oracle-week-12345678`

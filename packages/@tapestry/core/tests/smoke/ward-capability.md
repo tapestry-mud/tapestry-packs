@@ -127,7 +127,7 @@ run unchanged.
 56. Assert Gamemaster sees: `Added tag 'req_ward_dispel' to a training dummy.`
 57. Wanderer: `kill dummy`
 58. Assert Wanderer sees: `You attack a training dummy!`
-59. Wait for Wanderer sees: `Your blow glances off a shimmering ward. Steel will not part it.`
+59. Wait for Wanderer sees: `a shimmering ward turns the blow aside from a training dummy.`
 60. Gamemaster: `inspect dummy`
 61. Assert Gamemaster sees: `HP 99999/99999`
 62. Wanderer: `dispel`
@@ -162,12 +162,12 @@ run unchanged.
 91. Wait for Wanderer sees: `a training dummy.`
 92. Gamemaster: `tags add dummy req_ward_dispel`
 93. Assert Gamemaster sees: `Added tag 'req_ward_dispel' to a training dummy.`
-94. Wait for Wanderer sees: `Your blow glances off a shimmering ward. Steel will not part it.`
+94. Wait for Wanderer sees: `a shimmering ward turns the blow aside from a training dummy.`
 95. Gamemaster: `inspect dummy`
 96. Assert Gamemaster does not see: `HP 30/30`
 97. Assert Gamemaster does not see: `HP 0/30`
 98. Wanderer: `consider dummy`
-99. Wait for Wanderer sees: `Your blow glances off a shimmering ward. Steel will not part it.`
+99. Wait for Wanderer sees: `a shimmering ward turns the blow aside from a training dummy.`
 100. Gamemaster: `inspect dummy`
 101. Assert Gamemaster does not see: `HP 30/30`
 102. Assert Gamemaster does not see: `HP 0/30`

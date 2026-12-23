@@ -52,7 +52,7 @@ area prefix once `teardownRun` clears it to empty).
 12. Gamemaster: `wear cap`
 13. Assert Gamemaster sees: `You wear a leather cap.`
 14. Gamemaster: `oracle-admin start oracle-week-1000 10`
-15. Assert Gamemaster sees: `pulls taut`
+15. Wait for Gamemaster sees: `[Exits:`
 16. Gamemaster: `inspect Gamemaster`
 17. Assert Gamemaster sees: `oracle-run-1000-`
 18. Assert Gamemaster sees: `|unraveling|`

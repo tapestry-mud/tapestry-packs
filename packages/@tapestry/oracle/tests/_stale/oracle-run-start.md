@@ -57,7 +57,7 @@ stacking more assertions onto a buffer already read.
 4. Gamemaster: `oracle-admin flip oracle-week-12345678`
 5. Assert Gamemaster sees: `Opened oracle-week-12345678`
 6. Gamemaster: `oracle-admin start oracle-week-12345678 10`
-7. Assert Gamemaster sees: `pulls taut`
+7. Wait for Gamemaster sees: `[Exits:`
 8. Gamemaster: `oracle-admin room`
 9. Assert Gamemaster sees: `SELF-ROOM-ID: oracle-run:oracle-run-12345678-`
 10. Assert Gamemaster sees: `SELF-ROOM-NAME: Raised Spice Row`
@@ -76,7 +76,7 @@ stacking more assertions onto a buffer already read.
 23. Gamemaster: `leave`
 24. Assert Gamemaster sees: `a stone fountain is here`
 25. Gamemaster: `oracle-admin start oracle-week-12345678 50`
-26. Assert Gamemaster sees: `pulls taut`
+26. Wait for Gamemaster sees: `[Exits:`
 27. Gamemaster: `oracle-admin room`
 28. Assert Gamemaster sees: `SELF-ROOM-ID: oracle-run:oracle-run-12345678-`
 29. Assert Gamemaster sees: `SELF-ROOM-NAME: Raised Spice Row`

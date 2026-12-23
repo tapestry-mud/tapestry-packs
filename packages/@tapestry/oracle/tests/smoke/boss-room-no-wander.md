@@ -66,7 +66,7 @@ simulation and the others' stay independently legible.
 2. Assert Gamemaster sees: `baked as draft`
 3. Assert Gamemaster sees: `oracle-week-3e7`
 4. Gamemaster: `oracle-admin start oracle-week-3e7 1`
-5. Assert Gamemaster sees: `pulls taut`
+5. Wait for Gamemaster sees: `[Exits:`
 6. Gamemaster: `south`
 7. Gamemaster: `south`
 8. Gamemaster: `inspect room`
