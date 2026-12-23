@@ -38,11 +38,15 @@
 // therefore never undefined and its runLevel is never missing at this point; the
 // typeof guard is a defensive last resort, not a live path.
 //
+// The sequence above applies to private runs. Public runs leave the
+// corpse available until players choose to leave and credit each visitor
+// present at the fight or an activated support station.
 // ASCII; braces on all control flow.
 
 import * as tapestry from "@tapestry/engine";
 import { grantThread } from "./thread-item.js";
 import { rollClearPayout, grantClearPayout, payoutRevealBeat } from "./clear-payout.js";
+import { supportedFrom, finishPublicRun, isPublicRun, publicVisitors } from "./public-run.js";
 import { teardownRun } from "./area-gen.js";
 import { getTemplate } from "./template-registry.js";
 import { getAreaState } from "./area-state.js";
@@ -96,6 +100,42 @@ function activeRun(entityId: string): { runAreaId: string; mode: string } | null
         const templateName = tpl ? tpl.name : "the weave";
         const isUnraveling = run.mode === "unraveling";
         const runAreaId = run.runAreaId;
+        if (isPublicRun(runAreaId)) {
+            const room = String(data.roomId || "");
+            if (!room.startsWith("oracle-run:" + runAreaId + "-") || !finishPublicRun(runAreaId)) { return; }
+            // Keep the corpse accessible. Everyone in the fight gets story credit
+            // immediately, even if the killer disconnects before reading the ending.
+            for (const visitor of publicVisitors(runAreaId)) {
+                if (activeRun(visitor)?.runAreaId !== runAreaId) { continue; }
+                const station = tapestry.world.getEntityRoomId(visitor);
+                const remote = station !== room;
+                if (remote && !supportedFrom(runAreaId, visitor, station)) {
+                    tapestry.world.send(visitor, "The thread is clear. LEAVE to return to the door.\r\n");
+                    continue;
+                }
+                try {
+                    const reward = rollClearPayout(runAreaId, visitor, getAreaState(runAreaId)?.runLevel || 1, "normal", RARE_CHANCE);
+                    for (const beat of NORMAL_OPENING) { tapestry.world.send(visitor, beat.text + "\r\n"); }
+                    if (grantClearPayout(visitor, reward)) {
+                        tapestry.world.send(visitor, payoutRevealBeat(reward) + "\r\n");
+                    } else {
+                        (tapestry as any).system.warn("[oracle] failed to deliver public payout " + runAreaId);
+                    }
+                    if (grantThread(visitor, templateId, templateName, runAreaId)) {
+                        tapestry.world.send(visitor, "You are carrying the thread of " + templateName + ".\r\n");
+                        recordThreadEarned(visitor, templateId);
+                        tapestry.events.publish("thread.earned", { entityId: visitor, templateId });
+                    }
+                } catch (err) {
+                    (tapestry as any).system.warn("[oracle] public clear: " + String(err));
+                }
+                tapestry.world.send(visitor, remote
+                    ? "Your help turned the fight. LEAVE to return to the door.\r\n"
+                    : "Check the corpse before you LEAVE. The thread resets once everyone is out.\r\n");
+            }
+            tapestry.events.publish("thread.shared.cleared", { templateId, roomId: room, corpseId: data.corpseId });
+            return;
+        }
 
         // STEP 1 of the ordering rule: roll SILENTLY. Nothing is sent, nothing is
         // granted, no inventory changes. The roll exists only so the beats can be

@@ -31,7 +31,7 @@ tapestry.commands.register({
     name: 'sell',
     roles: ['player'],
     args: {
-        item: { type: 'keyword', required: true }
+        item: { type: 'text', required: false }
     },
     handler: function(actor, resolved) {
         handleSell(actor, resolved.item);
@@ -42,7 +42,7 @@ tapestry.commands.register({
     name: 'value',
     roles: ['player'],
     args: {
-        item: { type: 'keyword', required: true }
+        item: { type: 'text', required: false }
     },
     handler: function(actor, resolved) {
         handleValue(actor, resolved.item);
@@ -98,7 +98,7 @@ function handleList(actor, filter) {
         var dots = '.'.repeat(Math.max(1, 50 - name.length - price.length));
         return '  ' + name + ' ' + dots + ' ' + price;
     });
-    actor.send(lines.join('\r\n') + '\r\n');
+    actor.send(lines.join('\r\n') + '\r\nType <highlight>SELL</highlight> for offers on your gear.\r\n');
 }
 
 function handleBuy(actor, query) {
@@ -136,24 +136,48 @@ function handleBuy(actor, query) {
     actor.send(message + '\r\n');
 }
 
-function handleSell(actor, query) {
-    if (!query) {
-        actor.send('Sell what?\r\n');
-        return;
-    }
+// Keep offer numbers stable until the player requests another list.
+const offers = new Map();
+tapestry.events.on("player.logout", event => offers.delete(event.sourceEntityId));
 
+function showOffers(actor, npcId) {
+    const ids = [];
+    const lines = [];
+    for (const item of tapestry.inventory.getContents(actor.entityId)) {
+        const quote = tapestry.shop.value(actor.entityId, npcId, item.id);
+        if (!quote.ok || quote.scope !== "inventory" || quote.amount <= 0) { continue; }
+        ids.push(item.id);
+        const rarity = tapestry.rarity.formatInline(tapestry.world.getProperty(item.id, "rarity"));
+        lines.push("  " + ids.length + ". " + (rarity ? rarity + " " : "") + item.name + " - " + quote.amount + " gold");
+    }
+    offers.set(actor.entityId, { npcId, ids });
+    actor.send(lines.length ? "Offers for your inventory:\r\n" + lines.join("\r\n") +
+        "\r\nUse <highlight>SELL 1</highlight> for the first offer or sell by name.\r\n"
+        : "The shopkeeper sees nothing to buy in your pack.\r\n");
+}
+
+function handleSell(actor, query) {
     var npcId = tapestry.shop.findShopInRoom(actor.entityId);
     if (!npcId) {
         actor.send('There is no shop here.\r\n');
         return;
     }
 
+    if (!query) { showOffers(actor, npcId); return; }
+    if (/^\d+$/.test(query)) {
+        const list = offers.get(actor.entityId);
+        const id = list && list.npcId === npcId && list.ids[Number(query) - 1];
+        if (!id) { actor.send("Type <highlight>SELL</highlight> for current offers.\r\n"); return; }
+        query = id;
+    }
     var result = tapestry.shop.sell(actor.entityId, npcId, query);
 
     var messages = {
         ok: 'You sell ' + (result.itemName || query) + ' for ' + result.amount + ' gold.',
         noShopHere: 'There is no shop here.',
-        itemNotInInventory: "You aren't carrying that.",
+        ambiguousItem: "Several items match. Type SELL to choose by number.",
+        itemNotForSale: "The shopkeeper declines the sale.",
+        itemNotInInventory: "You aren't carrying that. Type SELL for current offers.",
         itemIsNoSell: "The shopkeeper won't take that.",
         itemValueZero: "The shopkeeper won't take that."
     };
@@ -173,7 +197,7 @@ function handleSell(actor, query) {
 
 function handleValue(actor, query) {
     if (!query) {
-        actor.send('Value what?\r\n');
+        handleSell(actor, null);
         return;
     }
 
@@ -192,6 +216,10 @@ function handleValue(actor, query) {
         } else {
             message = result.itemName + ' would cost you ' + result.amount + ' gold.';
         }
+    } else if (result.reason === 'ambiguousItem') {
+        message = 'Several items match. Type SELL to choose by number.';
+    } else if (result.reason === 'itemIsNoSell' || result.reason === 'itemValueZero') {
+        message = "The shopkeeper won't take that.";
     } else if (result.reason === 'itemNotInInventory' || result.reason === 'itemNotForSale') {
         message = "You don't have that, and the shop doesn't sell it.";
     } else {

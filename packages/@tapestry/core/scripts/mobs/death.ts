@@ -1,4 +1,5 @@
 import * as tapestry from "@tapestry/engine";
+import { cleanSoloKill } from "../core/loot.js";
 // Handle NPC death - create corpse container with mob's items
 tapestry.events.on("entity.vital.depleted", function(event) {
     // Only handle NPCs
@@ -65,4 +66,7 @@ tapestry.events.on("entity.vital.depleted", function(event) {
         corpseId: corpseId,
         killerId: killerId
     });
+    if (!entity.tags || entity.tags.indexOf("manual_loot") < 0) {
+        cleanSoloKill(killerId, roomId, corpseId);
+    }
 });

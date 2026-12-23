@@ -22,7 +22,9 @@ declare module "@tapestry/engine" {
     visibleTo?: (player: any) => boolean;
     /** Which combat clock the command obeys. Default 'free' (immediate). 'battle' routes to the swell clock. */
     pace?: 'free' | 'battle';
-    handler: (actor: any, resolved: any) => void;
+    /** Only a literal true from an opted-in handler publishes command.succeeded. */
+    reportsSuccess?: boolean;
+    handler: (actor: any, resolved: any) => void | boolean;
     [key: string]: any;
   }
 
@@ -118,6 +120,7 @@ declare module "@tapestry/engine" {
   // combat
   // ---------------------------------------------------------------------------
   export const combat: {
+    tryExtendWindow(bossId: string, ticks: number): boolean;
     applyAC(...args: any[]): any;
     applyDamage(...args: any[]): any;
     engage(...args: any[]): any;
@@ -136,6 +139,24 @@ declare module "@tapestry/engine" {
   // ---------------------------------------------------------------------------
   // commands
   // ---------------------------------------------------------------------------
+  export const interactions: {
+    register(def: {
+      verb?: string; command?: string;
+      room?: string; npc?: string; item?: string;
+      pace?: 'free' | 'battle' | 'calm';
+      hint?: 'active' | 'never';
+      priority?: number;
+      when?: (actor: any, target: any) => boolean | string;
+      handler: (actor: any, target: any) => void;
+    }): void;
+    listFor(playerId: EntityId): {
+      command: string; on: string | null; kind: string;
+      questId: string | null;
+      questRole: 'offer' | 'objective' | 'recovery' | null;
+      questName: string | null;
+    }[];
+  };
+
   export const commands: {
     register(def: CommandDef): void;
     categories(...args: any[]): any;
@@ -382,9 +403,17 @@ declare module "@tapestry/engine" {
   // ---------------------------------------------------------------------------
   export const quests: {
     abandon(...args: any[]): any;
+    /** Every option of a pick-one choice: { id, name, giver, say, status }. */
+    getChoice(entityId: string, choiceId: string): any[];
     getState(...args: any[]): any;
+    /** "unknown" | "locked" | "open" | "active" | "done" | "closed". */
+    getStatus(entityId: string, questId: string): string;
     hasQuestMarker(...args: any[]): any;
     offer(...args: any[]): any;
+    /** Adds a word quest files can use in an if: block. */
+    registerCheck(name: string, handler: (entityId: string, argument: any, pack: string) => boolean, options?: { override?: boolean }): void;
+    /** Adds a word quest files can use in on_accept, do: and rewards. */
+    registerEffect(name: string, handler: (entityId: string, argument: any, pack: string) => void, options?: { override?: boolean }): void;
     registerScript(...args: any[]): any;
     [key: string]: any;
   };
@@ -616,6 +645,7 @@ declare module "@tapestry/engine" {
     sendPrivate(...args: any[]): any;
     sendRoomDescription(...args: any[]): any;
     sendToAll(...args: any[]): any;
+    sendToArea(areaId: string, text: string, excludedRoomIds?: string[]): void;
     sendToRoom(...args: any[]): any;
     sendToRoomExcept(...args: any[]): any;
     sendToRoomExceptMany(...args: any[]): any;

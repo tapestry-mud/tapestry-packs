@@ -275,7 +275,7 @@ tapestry.commands.register({
             }
         }
 
-        if (targetId !== player.entityId && !tapestry.combat.isInCombat(player.entityId)) {
+        if (targetId !== player.entityId && spellId !== "cure_light" && spellId !== "shield" && !tapestry.combat.isInCombat(player.entityId)) {
             var result = tapestry.combat.engage(player.entityId, targetId);
             if (result !== "ok") {
                 player.send("You can't attack that.\r\n");

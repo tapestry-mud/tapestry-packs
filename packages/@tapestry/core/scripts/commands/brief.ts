@@ -34,8 +34,8 @@ tapestry.commands.register({
 
         tapestry.world.setProperty(actor.entityId, 'brief', next);
         if (next) {
-            actor.send('Brief mode ON. Moving shows the room name, exits, and who is here. ' +
-                       'Type "look" any time for the full description.\r\n');
+            actor.send('Brief mode ON. Quest hints stay visible. ' +
+                       'Type "look" for the full description and other actions.\r\n');
         } else {
             actor.send('Brief mode OFF. Full room descriptions restored.\r\n');
         }

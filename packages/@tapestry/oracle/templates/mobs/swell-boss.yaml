@@ -18,7 +18,7 @@ type: "npc"
 # engagement's auto-attack output, making the fight net-negative and unwinnable
 # at any HP total. The tag removes the leak rather than papering over it with a
 # damage buff.
-tags: [no_regen]
+tags: [no_regen, manual_loot]
 base_disposition: hostile
 keywords: [boss, guardian]
 behavior: stationary

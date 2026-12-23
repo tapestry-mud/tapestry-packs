@@ -2,6 +2,7 @@ import * as tapestry from "@tapestry/engine";
 
 tapestry.commands.register({
     name: 'open',
+    reportsSuccess: true,
     roles: ['player', 'mob'],
     args: {
         target: { type: 'door', required: true }
@@ -27,6 +28,7 @@ tapestry.commands.register({
         if (ok) {
             actor.send('You open the ' + door.name + '.\r\n');
             actor.sendToRoom(actor.name + ' opens the ' + door.name + '.\r\n');
+            return true;
         } else {
             actor.send("You can't open that.\r\n");
         }

@@ -17,6 +17,10 @@ body: |
   brief description of that target. For more detail on items and
   entities, use examine.
 
+  Looking at players and creatures shows worn and held equipment
+  with rarity markings. The Peek skill can reveal what a creature
+  carries in its pack.
+
   You receive a room look automatically when you move into a new room.
   Use look to refresh it if the room state has changed.
 see_also: [examine, exits, navigation]

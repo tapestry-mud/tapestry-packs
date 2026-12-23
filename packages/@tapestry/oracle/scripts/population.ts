@@ -31,6 +31,7 @@
 // ASCII; braces on all control flow.
 
 import * as tapestry from "@tapestry/engine";
+import { publicTemplate } from "./public-run.js";
 import { hashCoord } from "./prng.js";
 import {
     rngFor, mintMobInstance, mintBossInstance, mintItemInstance, mintMobInstanceByTypeId,
@@ -237,6 +238,10 @@ export function populateRoom(roomId: string, areaId: string): string[] {
             const bossId = spawned && spawned.id ? spawned.id : null;
             if (bossId) {
                 sealBoss(bossId, areaId);
+                const templateId = publicTemplate(areaId);
+                if (templateId) {
+                    tapestry.events.publish("thread.boss.spawned", { templateId, bossId, roomId, areaId });
+                }
             } else {
                 // R3-F4: if spawnMob returns void, bossId is null, sealBoss is
                 // skipped, nothing throws, and the lair boss stands UNSEALED - the
@@ -411,7 +416,11 @@ registerPopulationHooks();
         if (String(data.templateId || "").indexOf("swell-miniboss") === -1) { return; }
         const areaId = getRoomArea(roomId);
         if (!areaId) { return; }
-        noteMinibossSlain(areaId, roomId);
+        const seal = noteMinibossSlain(areaId, roomId);
+        const templateId = publicTemplate(areaId);
+        if (templateId && seal.broken) {
+            tapestry.events.publish("thread.shared.unsealed", { templateId, areaId, roomId });
+        }
     } catch (_err) {
         // graceful: never throw into the engine loop.
     }

@@ -1,0 +1,16 @@
+id: peek
+title: Peek
+category: inventory
+role: player
+keywords: [scout, pockets]
+brief: Use the Peek skill to scout what a creature carries.
+syntax:
+  - "peek [creature]"
+body: |
+  <highlight>LOOK</highlight> shows equipment on a player or creature, including rare
+  and artifact markings. If you know Peek, use <highlight>PEEK</highlight> with a visible
+  creature's name to check its pack. Only you see the result.
+
+  Proficiency determines your chance of success. Wait four seconds
+  between attempts. You cannot peek at players or inside containers.
+see_also: [look, equipment]

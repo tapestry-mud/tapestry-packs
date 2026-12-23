@@ -1,4 +1,5 @@
 import * as tapestry from "@tapestry/engine";
+import { sacrifice } from "../core/loot.js";
 
 tapestry.commands.register({
     name: 'sac',
@@ -23,30 +24,9 @@ tapestry.commands.register({
             }
         }
 
-        var isPlayerCorpse = tapestry.world.hasTag(item.id, 'player_corpse');
-        var corpseEntity = tapestry.world.getEntity(item.id);
-        var level = 0;
-        if (corpseEntity && corpseEntity.properties) {
-            level = corpseEntity.properties.mob_level || 0;
-        }
-
-        destroyWithContents(item.id);
-
+        const reward = sacrifice(actor.entityId, item.id);
         actor.send('You sacrifice ' + item.name + ' to the heavens.\r\n');
         actor.sendToRoom(actor.name + ' sacrifices ' + item.name + ' to the heavens.\r\n');
-
-        if (!isPlayerCorpse && level > 0) {
-            tapestry.currency.addGold(actor.entityId, level, "sac");
-            var coinWord = level === 1 ? 'coin' : 'coins';
-            actor.send('The heavens reward you with ' + level + ' gold ' + coinWord + '.\r\n');
-        }
+        if (reward) { actor.send(reward); }
     }
 });
-
-function destroyWithContents(entityId) {
-    var contents = tapestry.inventory.getContents(entityId);
-    for (var i = 0; i < contents.length; i++) {
-        destroyWithContents(contents[i].id);
-    }
-    tapestry.world.removeEntity(entityId);
-}
