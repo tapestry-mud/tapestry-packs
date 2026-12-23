@@ -22,7 +22,9 @@ declare module "@tapestry/engine" {
     visibleTo?: (player: any) => boolean;
     /** Which combat clock the command obeys. Default 'free' (immediate). 'battle' routes to the swell clock. */
     pace?: 'free' | 'battle';
-    handler: (actor: any, resolved: any) => void;
+    /** Only a literal true from an opted-in handler publishes command.succeeded. */
+    reportsSuccess?: boolean;
+    handler: (actor: any, resolved: any) => void | boolean;
     [key: string]: any;
   }
 
@@ -137,6 +139,24 @@ declare module "@tapestry/engine" {
   // ---------------------------------------------------------------------------
   // commands
   // ---------------------------------------------------------------------------
+  export const interactions: {
+    register(def: {
+      verb?: string; command?: string;
+      room?: string; npc?: string; item?: string;
+      pace?: 'free' | 'battle' | 'calm';
+      hint?: 'active' | 'never';
+      priority?: number;
+      when?: (actor: any, target: any) => boolean | string;
+      handler: (actor: any, target: any) => void;
+    }): void;
+    listFor(playerId: EntityId): {
+      command: string; on: string | null; kind: string;
+      questId: string | null;
+      questRole: 'offer' | 'objective' | 'recovery' | null;
+      questName: string | null;
+    }[];
+  };
+
   export const commands: {
     register(def: CommandDef): void;
     categories(...args: any[]): any;

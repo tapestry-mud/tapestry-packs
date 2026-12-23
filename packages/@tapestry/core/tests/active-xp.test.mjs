@@ -9,7 +9,7 @@ const source = readFileSync(new URL("../dist/scripts/progression/progression.js"
 function rewards(tagged) {
     const events = {}, awards = [];
     const tapestry = {
-        events: { on: (name, callback) => { events[name] = callback; } },
+        events: { on: (name, callback) => { events[name] = callback; }, publish() {} },
         progression: {
             registerTrack() {}, getLevel: () => 10, groupShare: count => 1 / count,
             calculateMobXp: (_, __, xp) => xp, grant: (id, xp) => awards.push([id, xp])

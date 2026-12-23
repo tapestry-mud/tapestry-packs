@@ -24,11 +24,21 @@ tapestry.commands.register({
     }
 });
 
+// Quest.* owns state. This is only the spoken answer to an explicit request.
+function journal(actor, view, message, status = 'ok') {
+    if (!tapestry.gmcp?.supports(actor.entityId, 'Response')) { return; }
+    tapestry.gmcp.send(actor.entityId, 'Response.Quests', {
+        status, view, message: message.replace(/<[^>]+>/g, '')
+    });
+    tapestry.respond.suppress(actor.entityId);
+}
+
 function handleQuestList(actor) {
     var state = tapestry.quests.getState(actor.entityId);
     var active = (state && state.active) ? state.active : [];
 
     if (active.length === 0) {
+        journal(actor, 'list', 'You have no active quests. Explore the world to find them.');
         actor.send('\r\nYou have no active quests. Explore the world to find them.\r\n');
         return;
     }
@@ -43,6 +53,11 @@ function handleQuestList(actor) {
     if (next) {
         sections.unshift({ rows: [{ type: 'text', content: ' Next: ' + next.description, wrap: true }] });
     }
+    const summary = ordered.map(q => {
+        const step = q.objectives.find(o => !o.complete);
+        return q.name + '. ' + (step?.description || q.stageDescription || '');
+    });
+    journal(actor, 'list', summary.join(' '));
     actor.send('\r\n' + tapestry.ui.panel({ forEntity: actor.entityId, sections }) + '\r\n');
 }
 
@@ -85,11 +100,20 @@ function handleQuestDetail(actor, nameFragment) {
     });
 
     if (!match) {
+        journal(actor, 'detail', 'No active quest matching "' + nameFragment + '".', 'error');
         actor.send('\r\nNo active quest matching "' + nameFragment + '".\r\n');
         return;
     }
 
     const rows = questRows(match, actor.entityId, true);
+    const lines = [match.name + '. Stage ' + (match.stageIndex + 1) + ' of ' + match.stageCount + '.'];
+    if (match.stageDescription && !match.objectives.some(o => o.description === match.stageDescription)) {
+        lines.push(match.stageDescription);
+    }
+    for (const o of match.objectives) {
+        lines.push((o.complete ? 'Done. ' : o.current + ' of ' + o.required + '. ') + o.description);
+    }
+    journal(actor, 'detail', lines.join(' '));
     var output = tapestry.ui.panel({ forEntity: actor.entityId, sections: [{ rows }] });
     actor.send('\r\n' + output + '\r\n');
 }
@@ -105,10 +129,14 @@ function handleQuestAbandon(actor, nameFragment) {
     });
 
     if (!match) {
+        journal(actor, 'abandon', 'No active quest matching "' + nameFragment + '".', 'error');
         actor.send('\r\nNo active quest matching "' + nameFragment + '".\r\n');
         return;
     }
 
     tapestry.quests.abandon(actor.entityId, match.questId);
-    actor.send('\r\nYou abandon "' + match.name + '".\r\n');
+    const remains = tapestry.quests.getState(actor.entityId)?.active.some(q => q.questId === match.questId);
+    const message = (remains ? 'You cannot abandon "' : 'You abandon "') + match.name + '".';
+    journal(actor, 'abandon', message, remains ? 'error' : 'ok');
+    actor.send('\r\n' + message + '\r\n');
 }

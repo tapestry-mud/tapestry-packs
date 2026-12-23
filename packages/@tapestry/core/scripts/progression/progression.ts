@@ -134,6 +134,13 @@ tapestry.events.on("combat.kill", function(event) {
             .filter(player => player.lastInputTick >= cutoff).map(player => player.id));
         playerCombatants = playerCombatants.filter(id => active.has(id));
     }
+    // Share eligibility before XP scaling. A veteran can help even for zero XP.
+    for (const memberId of playerCombatants) {
+        tapestry.events.publish("combat.kill.credit", {
+            playerId: memberId, victimId: victimId, roomId: victimRoom,
+            templateId: tapestry.world.getProperty(victimId, "template_id")
+        });
+    }
     var share = tapestry.progression.groupShare(participants);
 
     for (var j = 0; j < playerCombatants.length; j++) {

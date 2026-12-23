@@ -2,6 +2,7 @@ import * as tapestry from "@tapestry/engine";
 
 tapestry.commands.register({
     name: 'read',
+    reportsSuccess: true,
     roles: ['player'],
     args: {
         item: { type: 'findable', required: true }
@@ -22,6 +23,7 @@ tapestry.commands.register({
             } else {
                 actor.send(text + '\r\n');
             }
+            tapestry.events.publish("item.read", { playerId: actor.entityId, itemId: item.id });
         } else {
             actor.send('There is nothing written there.\r\n');
         }
@@ -38,8 +40,7 @@ tapestry.commands.register({
                 return;
             }
             if (tapestry.world.getProperty(item.id, "field_study")) {
-                studyManual(actor, item, abilityId);
-                return;
+                return studyManual(actor, item, abilityId);
             }
             var existing = tapestry.abilities.getProficiency(actor.entityId, abilityId);
             if (existing !== null && existing !== undefined) {
@@ -56,15 +57,16 @@ tapestry.commands.register({
         if (consumeMethod === 'read' && tags.indexOf('consumable') !== -1) {
             var charges = tapestry.world.getProperty(item.id, 'charges');
             var result = tapestry.consumables.consume(actor.entityId, item.id);
-            if (result && result.success) {
-                actor.sendToRoom(actor.name + ' reads ' + item.name + '.\r\n');
-                if (charges && charges > 1) {
-                    actor.send('The book creaks softly as a few pages loosen and drift free.\r\n');
-                } else {
-                    actor.send('The book falls apart in your hands, its pages scattering into faded scraps.\r\n');
-                }
+            if (!result?.success) { return; }
+            actor.sendToRoom(actor.name + ' reads ' + item.name + '.\r\n');
+            if (charges && charges > 1) {
+                actor.send('The book creaks softly as a few pages loosen and drift free.\r\n');
+            } else {
+                actor.send('The book falls apart in your hands, its pages scattering into faded scraps.\r\n');
             }
+            return true;
         }
+        return Boolean(text || grantsAbility);
     }
 });
 
@@ -136,4 +138,5 @@ function studyManual(actor, item, abilityId) {
     }
     actor.send("The binding gives way. You can keep improving through use.\r\n");
     actor.sendToRoom(actor.name + " studies " + item.name + " until the binding gives way.\r\n");
+    return true;
 }

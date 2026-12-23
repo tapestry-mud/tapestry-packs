@@ -12,6 +12,7 @@ function study(skills, { rare = false, wis = 25, gained = 7, owned = true, roll 
     const props = { grants_ability: "kick", field_study: true, study_gain: gained,
         grants_proficiency: 55, study_bonus_skill: rare ? "parry" : null, text: "Study." };
     const tapestry = {
+        events: { publish: name => assert.equal(name, "item.read") },
         commands: { register: cmd => command = cmd },
         world: { getProperty: (_, k) => props[k], getEntityTags: () => ["readable","consumable"] },
         stats: { get: () => ({wisdom:wis}) },
@@ -27,7 +28,8 @@ function study(skills, { rare = false, wis = 25, gained = 7, owned = true, roll 
     const math = Object.create(Math);
     math.random = () => roll;
     runInNewContext(read, {tapestry, Math: math});
-    command.handler({entityId:"reader", send(){}, sendToRoom(){}}, {item:{id:"notes"}});
+    const success = command.handler({entityId:"reader", send(){}, sendToRoom(){}}, {item:{id:"notes"}});
+    assert.equal(success === true, consumed === 1);
     return {skills, consumed, caps};
 }
 test("Wisdom changes first study and repeat gains", () => {

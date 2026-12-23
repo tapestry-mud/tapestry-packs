@@ -33,6 +33,7 @@ tapestry.commands.register({
             actor.send("You can't get a good look at what " + target.name + " carries.\r\n");
             return;
         }
+        tapestry.events.publish("peek.success", { playerId: id, targetId: target.id });
         const stacks = tapestry.stacking.getStacks(target.id);
         if (!stacks.length) {
             actor.send(target.name + " carries nothing.\r\n");

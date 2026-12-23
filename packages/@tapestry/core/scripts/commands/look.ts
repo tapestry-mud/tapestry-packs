@@ -215,6 +215,49 @@ function showCombatStatusInRoom(actor) {
     }
 }
 
+// Movement, recall and explicit LOOK all describe the room. A targeted LOOK
+// doesn't. Brief movement keeps only quest actions in the hint block.
+tapestry.events.on('room.described', event => {
+    if (!event.sourceEntityId || !event.roomId) { return; }
+    const id = event.sourceEntityId;
+    // The engine has already resolved reach, priority, quest state and hidden puzzles.
+    const visible = tapestry.interactions?.listFor(id) || [];
+    const actions = event.data?.brief ? visible.filter(a => a.questId && a.questRole) : visible;
+    if (!actions.length) { return; }
+    const lines: string[] = [];
+    const commands = new Set<string>();
+    const ordinary: string[] = [];
+    const speech: string[] = [];
+    for (const action of actions) {
+        const word = action.command.toUpperCase();
+        if (commands.has(word)) { continue; }
+        commands.add(word);
+        if (!action.questId || !action.questRole) {
+            ordinary.push(word);
+            continue;
+        }
+        const link = action.questRole === 'offer' ? ' to start ' :
+            action.questRole === 'recovery' ? ' again for ' : ' for ';
+        const suffix = (action.questName ? link + action.questName : '') + '.';
+        lines.push('<highlight>[Quest]</highlight> <exits>' + word + '</exits>' + suffix);
+        speech.push('Quest. ' + word + suffix);
+    }
+    if (ordinary.length) {
+        const line = 'You could: ' + ordinary.join(', ') + '.';
+        lines.push('<exits>' + line + '</exits>');
+        speech.push(line);
+    }
+    // Movement hasn't suppressed feedback. Send only this block visually
+    // so its speech setting is independent of the rest of the room.
+    tapestry.world.sendVisual(id, '\r\n' + lines.join('\r\n') + '\r\n');
+    if (tapestry.gmcp.supports(id, 'Response')) {
+        tapestry.gmcp.send(id, 'Response.Hints', {
+            status: 'ok', source: 'look', commands: [...commands],
+            message: speech.join(' ').replace(/<[^>]+>/g, '')
+        });
+    }
+});
+
 function buildRoomLookPayload(actor) {
     var roomId = tapestry.world.getEntityRoomId(actor.entityId);
     if (!roomId) { return null; }
@@ -260,6 +303,7 @@ function buildRoomLookPayload(actor) {
 
 tapestry.commands.register({
     name: 'look',
+    reportsSuccess: true,
     aliases: ['l'],
     roles: ['player'],
     args: {
@@ -314,22 +358,21 @@ tapestry.commands.register({
             return;
         }
 
-        if (!lookAtTarget(actor, target)) {
-            actor.send("You don't see that here.\r\n");
-        }
+        if (lookAtTarget(actor, target)) { return true; }
+        actor.send("You don't see that here.\r\n");
     }
 });
 
 tapestry.commands.register({
     name: 'examine',
+    reportsSuccess: true,
     aliases: ['ex', 'exa'],
     roles: ['player'],
     args: {
         target: { type: 'visible', required: true }
     },
     handler: function(actor, resolved) {
-        if (!lookAtTarget(actor, resolved.target)) {
-            actor.send("You don't see that here.\r\n");
-        }
+        if (lookAtTarget(actor, resolved.target)) { return true; }
+        actor.send("You don't see that here.\r\n");
     }
 });

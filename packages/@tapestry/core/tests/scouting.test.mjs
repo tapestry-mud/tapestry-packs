@@ -8,6 +8,7 @@ function scout(proficiency, roll = 0) {
     let output = "", cooldown, reads = 0;
     const actor = { entityId: "scout", send: line => output += line };
     const tapestry = {
+        events: { on() {}, publish: name => assert.equal(name, "peek.success") },
         commands: { register: cmd => commands[cmd.name] = cmd },
         abilities: { register() {}, getProficiency: () => proficiency },
         rest: { getRestState: () => null },

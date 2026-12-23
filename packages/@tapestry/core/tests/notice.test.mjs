@@ -11,6 +11,10 @@ test("framed notices keep markup out of speech and fall back before clipping", (
     let width = 80;
     const text = "<tw.heading>First steps</tw.heading>\r\n\r\nType <tw.command>READ BOARD</tw.command> to get your bearings.";
     const tapestry = {
+        events: { publish: (name, data) => {
+            assert.equal(name, "item.read");
+            assert.equal(data.itemId, "board");
+        } },
         commands: { register: cmd => command = cmd },
         world: {
             getEntityTags: () => ["readable", "framed_read"],
@@ -26,7 +30,8 @@ test("framed notices keep markup out of speech and fall back before clipping", (
     runInNewContext(read, { tapestry });
     const show = () => command.handler({entityId:"reader", send: output => terminal = output},
         {item:{id:"board"}});
-    show();
+    assert.equal(command.reportsSuccess, true);
+    assert.equal(show(), true);
     assert.equal(panel.sections.length, 2);
     assert.equal(panel.forEntity, "reader");
     assert.equal(terminal.trim(), "|frame|");
