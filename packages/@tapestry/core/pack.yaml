@@ -1,5 +1,5 @@
 name: "@tapestry/core"
-version: "0.1.28"
+version: "0.2.0"
 type: core
 display_name: "Tapestry Core"
 description: "Engine foundation: recall room, combat, abilities, commands, progression, mob behaviors, socials, and all gameplay systems. Content packs layer areas, races, and classes on top."
@@ -10,7 +10,11 @@ license: "AGPL-3.0"
 # it, so on older engines that path would fail. (0.1.50 remains the floor for
 # FlowInstance.entity.scratch, used by the link/unlink wizards - resetArea is the
 # newer of the two hard requirements.)
-engine: ">=0.1.53"
+# 0.2.0 needs engine 0.2.0: commands report success for quests to watch, LOOK and
+# QUESTS read tapestry.interactions and the quest line, and kill credit arrives as
+# an event. The minor bump keeps worlds on a ^0.1 range from picking this up on an
+# older engine.
+engine: ">=0.2.0"
 validation: strict
 active: true
 load_order: 0
