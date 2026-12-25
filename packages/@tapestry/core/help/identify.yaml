@@ -1,0 +1,28 @@
+id: "identify"
+title: "Identify"
+category: "character"
+role: "player"
+keywords: [identify, lore, scroll, hidden, properties, charges, appraise]
+brief: "Reveal what an item hides beyond what Examine shows."
+syntax:
+  - "cast identify [item]"
+  - "recite [scroll of identify] [item]"
+body: |
+  Identify reads one item you carry or wear and reports everything about
+  it: what Examine shows, then what Examine leaves out. That can include
+  its hit bonus and attack speed, its armor against each kind of damage,
+  how many charges it holds, how it is used, and anything else its maker
+  set down, such as when a power wakes and how often.
+
+  There are two ways to identify. A caster who knows the spell casts it
+  on the item. Anyone can recite a scroll of identify at the item, which
+  uses up the scroll. The item must be in your pack or on your body, so
+  pick a thing up before you identify it.
+
+    cast identify sword
+    recite scroll ring
+
+  Both give the same report, one fact to a line, so it can be read
+  aloud or passed to another player as it stands. An item with no
+  secrets says so: Nothing more is hidden in it.
+see_also: [examine, compare, cast, recite]

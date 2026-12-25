@@ -48,6 +48,15 @@ with two same-named test-fixture items (`tapestry-test-fixtures:test-worn-charm`
 one dropped - and prove the worn item's rarity/modifier values never leak
 onto the dropped item's banner.
 
+Update 2026-12-24 (item inspection): the engine now has the id-based lookup
+this note said was missing, `tapestry.inventory.inspectItem(entityId, itemId)`,
+and the room-floor branch uses it. The dropped charm is no longer answered for
+by the worn one, so it no longer falls back to name and description only: it
+shows its OWN rarity and modifier (rare, `+9` to strength). Steps 35-39 assert
+both halves - the dropped item's own numbers appear, and the worn item's
+(common, `+5` to maxHp) still never do. The id guard stays in `look.ts` for an
+engine without `inspectItem`.
+
 These two fixture items live in the engine repo's `@tapestry/test-fixtures`
 pack (`tests/fixtures/scenario-packs/@tapestry/test-fixtures`, declared
 "NEVER PUBLISH" and staged into the managed corpus by the telnet runner),
@@ -109,5 +118,7 @@ this pack-only task's scope.
 33. Assert Gamemaster sees: `--- a tarnished charm ---`
 34. Assert Gamemaster sees: `never shows a same-named worn item's stats`
 35. Assert Gamemaster does not see: `+5 MaxHp`
-36. Assert Gamemaster does not see: `+9 Strength`
-37. Assert Gamemaster does not see: `Rarity:`
+36. Assert Gamemaster does not see: `common`
+37. Assert Gamemaster sees: `Rarity:`
+38. Assert Gamemaster sees: `rare`
+39. Assert Gamemaster sees: `+9 Strength`

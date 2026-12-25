@@ -59,6 +59,7 @@ tapestry.abilities.register({
     name: "Fireball",
     type: "active",
     category: "spell",
+    hostile: true,
     resource_cost: 25,
     proficiency_gain_chance: 0.04,
     can_target: ["npc"],
@@ -103,6 +104,7 @@ tapestry.abilities.register({
     name: "Cure Light",
     type: "active",
     category: "spell",
+    hostile: false,
     resource_cost: 15,
     proficiency_gain_chance: 0.05,
     can_target: ["self", "player"],
@@ -137,6 +139,7 @@ tapestry.abilities.register({
     name: "Blindness",
     type: "active",
     category: "spell",
+    hostile: true,
     resource_cost: 20,
     proficiency_gain_chance: 0.03,
     can_target: ["npc", "player"],
@@ -167,6 +170,7 @@ tapestry.abilities.register({
     name: "Shield",
     type: "active",
     category: "spell",
+    hostile: false,
     resource_cost: 30,
     proficiency_gain_chance: 0.03,
     can_target: ["self", "player"],
@@ -192,6 +196,7 @@ tapestry.abilities.register({
     name: "Poison",
     type: "active",
     category: "spell",
+    hostile: true,
     resource_cost: 20,
     proficiency_gain_chance: 0.03,
     can_target: ["npc", "player"],
@@ -218,10 +223,14 @@ tapestry.abilities.register({
 });
 
 // --- Cast command ---
+// CAST is the only way to use a spell: the engine gives a spell no command of its own
+// (skills keep theirs). Creatures cast through it too, which is why it takes the mob
+// role.
 tapestry.commands.register({
     name: "cast",
     aliases: ["c"],
     pace: 'battle',
+    roles: ['player', 'mob'],
     args: {
         spell_and_target: { type: 'text', required: true }
     },
@@ -243,6 +252,23 @@ tapestry.commands.register({
         var canSelfTarget = false;
         for (var i = 0; i < canTarget.length; i++) {
             if (canTarget[i] === "self") { canSelfTarget = true; break; }
+        }
+
+        // A spell that works on an item (identify) looks for it among what the caster
+        // carries and wears, and never falls back to a creature.
+        if (canTarget.indexOf("item") !== -1) {
+            var itemSpellName = spellDef ? spellDef.name : spellId;
+            if (remainingArgs.length === 0) {
+                player.send("Cast " + itemSpellName + " on which item? It must be one you carry or wear.\r\n");
+                return;
+            }
+            var heldItem = tapestry.args.resolve(player.entityId, remainingArgs.join(" "), 'held');
+            if (!heldItem) {
+                player.send("You aren't carrying or wearing that.\r\n");
+                return;
+            }
+            tapestry.abilities.queue(player.entityId, spellId, heldItem.id);
+            return;
         }
 
         var targetId = null;
@@ -275,7 +301,10 @@ tapestry.commands.register({
             }
         }
 
-        if (targetId !== player.entityId && spellId !== "cure_light" && spellId !== "shield" && !tapestry.combat.isInCombat(player.entityId)) {
+        // Whether casting this at someone else starts a fight is the spell's own word
+        // (`hostile` on its registration), not a list of spell names kept here.
+        var hostile = !spellDef || spellDef.hostile;
+        if (hostile && targetId !== player.entityId && !tapestry.combat.isInCombat(player.entityId)) {
             var result = tapestry.combat.engage(player.entityId, targetId);
             if (result !== "ok") {
                 player.send("You can't attack that.\r\n");

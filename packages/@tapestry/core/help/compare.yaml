@@ -1,0 +1,32 @@
+id: "compare"
+title: "Compare"
+category: "inventory"
+role: "player"
+keywords: [comp, compare, versus, better, upgrade, weapon, damage, stats]
+brief: "Compare two items you carry or wear."
+syntax:
+  - "compare [item]"
+  - "compare [item] with [item]"
+body: |
+  Compare sets two items side by side. With one item it compares
+  something you carry against what you wear in the same slot. With two
+  it compares any two items you carry or wear.
+
+    compare sword
+    compare sword with knife
+    compare 2.ring with amulet
+
+  If you wear more than one item in that slot, such as two rings,
+  Compare asks which one you mean.
+
+  The report names the two items as First and Second, then gives one
+  line for damage and one line for each stat either item changes. Each
+  line is a full sentence, so it reads the same aloud as on screen:
+
+    Damage: first 2d6 (average 7) slash, second 2d4+1 (average 6) pierce. First averages 1 higher.
+    Luck: first +0, second +2. Second is 2 higher.
+
+  Damage is what the weapon rolls on its own, before anything your
+  stats add. Compare gives the numbers and stops there. Whether a harder
+  hit is worth less Luck is yours to decide.
+see_also: [examine, equipment, wield, wear, identify]

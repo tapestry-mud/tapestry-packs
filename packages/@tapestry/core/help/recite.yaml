@@ -10,11 +10,12 @@ syntax:
 body: |
   Recite reads a scroll aloud and triggers the spell encoded within it.
   The scroll is consumed after use. Some scrolls target a specific
-  entity and require a target argument.
+  entity and require a target argument. A scroll of identify is recited
+  at an item you carry or wear: recite scroll sword.
 
   Unlike quaff (which always affects you), scroll spells can target
   others - useful for healing allies or applying debuffs to enemies.
 
   Recite success can depend on your level or intelligence. Low stats
   increase the chance of misfire or failure.
-see_also: [quaff, cast, character]
+see_also: [quaff, cast, identify, character]

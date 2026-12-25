@@ -1,6 +1,6 @@
 ---
 capability: core-navigation
-last-updated: 2026-07-25
+last-updated: 2026-12-24
 ---
 
 # core-navigation
@@ -104,6 +104,17 @@ version, width, quit).
   compare-before-you-pick-it-up case. The room branch re-resolves via `examineItem` by name and
   guards on the resolved id, so a same-named worn item can never render under a room item's
   banner. (packages/@tapestry/core/scripts/commands/look.ts:75; packages/@tapestry/core/scripts/commands/look.ts:162)
+
+- `renderItemStats` prints the lines `itemStatLines` builds in `scripts/items/report.ts`, the
+  module EXAMINE, COMPARE and identify share. A weapon gains two lines between rarity and
+  modifiers: `Damage: 2d4+1 (average 6)` and, when the item authors a damage type,
+  `Damage type: pierce`. Both come from the `damage` block of the engine's item report, which
+  reads the dice combat reads. LOOK at an item shares the renderer, so it shows them too.
+  (packages/@tapestry/core/scripts/items/report.ts:27-45; packages/@tapestry/core/scripts/commands/look.ts:77-79)
+- For an item on the room floor, the stats come from `tapestry.inventory.inspectItem` by id,
+  so a worn item with the same name cannot answer for it. On an engine without
+  `inspectItem` it falls back to `examineItem` by name, guarded by an id check.
+  (packages/@tapestry/core/scripts/commands/look.ts:166-176)
 
 - Health tiers for NPCs and players are determined by HP percentage: >=100% "is in
   perfect health", >=75% "has a few scratches", >=50% "has some small wounds", >=35% "is
@@ -290,6 +301,7 @@ version, width, quit).
 
 ## Change Log
 
+- 2026-12-24 [item-inspection](changes/2026-12-24-item-inspection.md) - EXAMINE shows a weapon's damage dice, average and damage type through the shared scripts/items/report.ts
 - 2026-07-25 [hub-threads-core](changes/2026-07-25-hub-threads-core.md) - recall honors the player recall_room_id property (hub-pointable); gear-legibility renderItemStats now shows slot/rarity/modifiers on room-floor items too
 - 2026-07-22 [flow-scratch-migration](changes/2026-07-22-flow-scratch-migration.md) - link/unlink wizards keep per-step working memory in entity.scratch (engine >=0.1.50) instead of the entity property bag, so completed flows leave no link_*/unlink_* residue in player.yaml
 - 2026-07-04 [brief-mode-command](changes/2026-07-04-brief-mode-command.md) - brief mode v1 (tapestry#42): `brief` toggle command + core-declared `brief` bool player pref; directional movement renders name/exits/entities only when on (engine >=0.1.48 sendRoomDescription flag); `look` always full

@@ -1,6 +1,6 @@
 ---
 capability: core-inventory
-last-updated: 2026-07-03
+last-updated: 2026-12-24
 ---
 
 # core-inventory
@@ -131,8 +131,40 @@ access to loot on player corpses. All commands live in
 - Registered under category `social`; available to role `player`.
   (packages/@tapestry/core/scripts/commands/recite.ts:3-5)
 - Validates `consume_method === 'recite'` before consuming; optionally accepts a target
-  entity and adjusts echo accordingly.
-  (packages/@tapestry/core/scripts/commands/recite.ts:14-33)
+  and adjusts echo accordingly. The target arrives as a word and is resolved in the handler,
+  before the scroll is spent: as a creature in the room for an ordinary scroll (a word that
+  names no creature leaves the scroll recited at no one, as before), or as an item the reader
+  carries or wears (`held`) for a scroll whose `effect_id` names an item effect.
+  (packages/@tapestry/core/scripts/commands/recite.ts:13-74)
+- Item effects are a small table keyed by `effect_id`. The one entry is `identify`: after the
+  scroll is consumed it prints the identify report for the target item through `identifyFor`
+  in `scripts/items/report.ts`, the same function the Identify spell calls. A scroll of
+  identify with no item named, an item not held, or itself as the target is refused and not
+  consumed.
+  (packages/@tapestry/core/scripts/commands/recite.ts:4-11; packages/@tapestry/core/scripts/items/report.ts:156-161)
+
+### compare
+
+- `compare <item>` (alias `comp`) compares something carried or worn against what is worn in
+  the same slot; `compare <item> with <item>` (the word `with` may be left out) compares any
+  two carried or worn items. The first argument is the engine's `held` type. The rest is read
+  as text in the handler so each mistake gets its own answer: `with` and nothing after it, a
+  second word that names nothing held, three items, the same item twice.
+  (packages/@tapestry/core/scripts/commands/compare.ts:21-59)
+- With one item and nothing else worn in its slot, the command says so and suggests the
+  two-item form. With exactly one worn there, it compares against it. With more than one
+  (two rings) it triggers the one-step choice flow `compare_choose_worn`, whose options are
+  the worn items in that slot. The flow does not read the room out after the answer, and
+  offers a single way out if the item left the player's hands while the question was open.
+  (packages/@tapestry/core/scripts/commands/compare.ts:61-80; packages/@tapestry/core/scripts/flows/compare.ts:8-46)
+- The report is `compareLines` over `tapestry.inventory.compareItems`: the two items named as
+  First and Second with where each is, one damage line, and one line per stat either item
+  changes. Every line is a full sentence that starts with its label, with no columns, so it
+  reads the same on a screen reader. It states which side each number favours and never which
+  item is better.
+  (packages/@tapestry/core/scripts/items/report.ts:67-96)
+- Covered by `tests/item-report.test.mjs` (report lines and COMPARE's argument handling) and
+  `tests/cast.test.mjs`, run with `node --test` against the compiled `dist/`.
 
 ### read
 
@@ -214,5 +246,6 @@ access to loot on player corpses. All commands live in
 
 ## Change Log
 
+- 2026-12-24 [item-inspection](changes/2026-12-24-item-inspection.md) - COMPARE command and choice flow; RECITE resolves its target in the handler and runs the identify item effect
 - 2026-07-03 [vocabulary-consolidation](changes/2026-07-03-vocabulary-consolidation.md) - fill sources carry liquid on fill_type; fill_source property removed (tag stays); drink retired for drinkable; redundant no_get dropped where fixture implies it
 - None on record.

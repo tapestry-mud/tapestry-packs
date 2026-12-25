@@ -20,11 +20,11 @@ agent or contributor answers "how does X behave?" from the relevant file alone.
 | core-init | [core-init.md](core-init.md) | 2026-07-03 |
 | core-admin | [core-admin.md](core-admin.md) | 2026-08-02 |
 | core-communication | [core-communication.md](core-communication.md) | 2026-07-03 |
-| core-navigation | [core-navigation.md](core-navigation.md) | 2026-07-25 |
+| core-navigation | [core-navigation.md](core-navigation.md) | 2026-12-24 |
 | core-combat | [core-combat.md](core-combat.md) | 2026-07-28 |
 | oracle | [oracle.md](oracle.md) | 2026-08-02 |
-| core-abilities | [core-abilities.md](core-abilities.md) | 2026-06-13 |
-| core-inventory | [core-inventory.md](core-inventory.md) | 2026-07-03 |
+| core-abilities | [core-abilities.md](core-abilities.md) | 2026-12-24 |
+| core-inventory | [core-inventory.md](core-inventory.md) | 2026-12-24 |
 | core-economy | [core-economy.md](core-economy.md) | 2026-07-03 |
 | core-mobs | [core-mobs.md](core-mobs.md) | 2026-08-02 |
 | core-groups | [core-groups.md](core-groups.md) | 2026-06-20 |

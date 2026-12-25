@@ -1,6 +1,6 @@
 ---
 capability: core-abilities
-last-updated: 2026-06-13
+last-updated: 2026-12-24
 ---
 
 # core-abilities
@@ -50,6 +50,22 @@ six passive abilities, and one dedicated rescue skill, plus the `practice`, `tre
   (packages/@tapestry/core/scripts/abilities/skills.ts:60-95)
 
 ### Bundled active spells
+
+- Every bundled spell states `hostile`: `fireball`, `blindness` and `poison` are hostile;
+  `cure_light`, `shield` and `identify` are not.
+  (packages/@tapestry/core/scripts/abilities/spells.ts:57-62; packages/@tapestry/core/scripts/abilities/identify.ts:15-20)
+- `identify` (resource_cost: 20, `hostile: false`, `variance: 0`, `can_target: ["item"]`)
+  prints the identify report for one carried or worn item through `identifyFor` in
+  `scripts/items/report.ts`: the EXAMINE lines, then hit bonus, attack speed, armor by
+  damage type, charges, how the item is used, its effect, and the item's authored `identify`
+  lines, or "Nothing more is hidden in it." Variance 0 means it cannot miss: reading an item
+  is not an attack. Core registers the spell only. Which class learns it is the world pack's
+  choice.
+  (packages/@tapestry/core/scripts/abilities/identify.ts:15-32; packages/@tapestry/core/scripts/items/report.ts:98-161)
+- `scripts/index.ts` is core's cross-pack entry. It exports `identifyFor` and the report
+  line builders, so a world pack's own spell, consumable or quest script can run the same
+  Identify effect with `import { identifyFor } from "@tapestry/core"`.
+  (packages/@tapestry/core/scripts/index.ts:1-13)
 
 - `fireball` (resource_cost: 25) targets NPCs. Base damage `3d8+10` is
   scaled by `prof / 100` and adds `caster.stats.channeling_damage`, then
@@ -128,6 +144,21 @@ six passive abilities, and one dedicated rescue skill, plus the `practice`, `tre
   (packages/@tapestry/core/scripts/abilities/rescue.ts:90-93)
 
 ### Cast command
+
+- CAST is the only way to use a spell. The engine gives a spell no command of its own
+  (skills keep theirs), so the command accepts the `mob` role as well as `player`: a
+  creature that fights with a spell issues `cast <spell>` in its `battle_commands`.
+  (packages/@tapestry/core/scripts/abilities/spells.ts:226-233)
+- Whether casting at someone else starts a fight is the spell's own `hostile` word, read
+  from `tapestry.abilities.getDefinition`. A hostile spell aimed at another creature, cast
+  out of combat, engages first. A spell that is not hostile is queued and starts nothing.
+  Core keeps no list of spell names for this.
+  (packages/@tapestry/core/scripts/abilities/spells.ts:304-313)
+- A spell whose `can_target` includes `"item"` takes its target from what the caster carries
+  or wears (the engine's `held` argument type). With no target the command asks which item;
+  with a word that names nothing held it says so. It never falls back to a creature or to
+  the caster.
+  (packages/@tapestry/core/scripts/abilities/spells.ts:257-272)
 
 - The `cast` command (alias `c`) accepts a free-text argument
   `spell_and_target`. Spell resolution uses `resolveSpellName`, which
@@ -242,4 +273,4 @@ six passive abilities, and one dedicated rescue skill, plus the `practice`, `tre
 
 ## Change Log
 
-- None on record.
+- 2026-12-24 [item-inspection](changes/2026-12-24-item-inspection.md) - identify spell; CAST resolves item targets among what the caster carries or wears, takes the mob role, and reads each spell's `hostile` word instead of a list of names

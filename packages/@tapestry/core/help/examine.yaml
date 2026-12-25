@@ -16,6 +16,13 @@ body: |
   Examine works on items in your inventory, items on the ground, items
   in the room, NPCs, and other players.
 
+  A weapon also shows its damage: the dice it rolls, the average of that
+  roll, and its damage type when it has one. This is the weapon's own
+  roll, before anything your stats add.
+
+    Damage: 2d4+1 (average 6)
+    Damage type: pierce
+
   Use look for a quick glance; use examine when you need full details
   before equipping, selling, or interacting with something.
-see_also: [look, navigation]
+see_also: [look, compare, identify, navigation]

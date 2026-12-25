@@ -1,4 +1,5 @@
 import * as tapestry from "@tapestry/engine";
+import { itemStatLines } from "../items/report.js";
 import { itemDisplay } from "../core/item-display.js";
 import { conditionIndex, conditionText } from "../combat/condition.js";
 
@@ -74,18 +75,7 @@ function renderWornEquipment(actor, entityId, entityName) {
 // their own name banner (and, where the surface has one, description) so
 // that text stays exactly where each branch already puts it.
 function renderItemStats(actor, item) {
-    if (item.slotDisplay) { actor.send('  Slot: ' + item.slotDisplay + '\r\n'); }
-    if (item.weight > 0) { actor.send('  Weight: ' + item.weight + '\r\n'); }
-    if (item.rarity) {
-        actor.send('  Rarity: <item.' + item.rarity + '>' + item.rarity + '</item.' + item.rarity + '>\r\n');
-    }
-    if (item.modifiers && item.modifiers.length > 0) {
-        actor.send('  Modifiers:\r\n');
-        item.modifiers.forEach(function(m) {
-            var sign = m.value >= 0 ? '+' : '';
-            actor.send('    ' + sign + m.value + ' ' + m.stat + '\r\n');
-        });
-    }
+    itemStatLines(item).forEach(function(line) { actor.send('  ' + line + '\r\n'); });
 }
 
 function lookAtTarget(actor, resolved) {
@@ -173,16 +163,14 @@ function lookAtTarget(actor, resolved) {
             actor.send('  ' + String(lookText).split('\r\n').join('\r\n  ') + '\r\n');
         }
     }
-    // examineItem takes a NAME (string), not the entity id we already have in
-    // resolved.id -- its C# search order is actor.Contents, then actor's
-    // Equipment (worn/wielded), then room floor, so if the actor is WEARING
-    // an item whose display name matches this room item's name, the
-    // Equipment fallback wins the match and hands back the actor's own worn
-    // item instead. Guard by id: only trust the result if it is actually the
-    // item we resolved. No id-based accessor exists engine-side to avoid this
-    // re-resolution outright (see task-11b-report.md investigation) -- do
-    // not remove this check without adding one.
-    var roomItemStats = tapestry.inventory.examineItem(actor.entityId, resolved.name);
+    // Ask for this exact item by id. examineItem takes a NAME and searches the
+    // actor's pack and worn gear before the floor, so a worn item with the same name
+    // would answer for the one on the floor; inspectItem cannot make that mistake.
+    // An engine before inspectItem falls back to the name, and the id check below
+    // then drops a wrong answer, leaving the banner with no stats.
+    var roomItemStats = tapestry.inventory.inspectItem
+        ? tapestry.inventory.inspectItem(actor.entityId, resolved.id)
+        : tapestry.inventory.examineItem(actor.entityId, resolved.name);
     if (roomItemStats && roomItemStats.id === resolved.id) {
         renderItemStats(actor, roomItemStats);
     }
