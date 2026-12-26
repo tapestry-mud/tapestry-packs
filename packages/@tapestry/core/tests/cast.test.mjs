@@ -75,6 +75,39 @@ test("an item spell looks only at what the caster holds, and never at a creature
         "Cast identify on which item? It must be one you carry or wear.\r\n"]);
 });
 
+test("CAST casts spells only: a skill the caster knows is not a spell, by full name or by prefix", () => {
+    const c = caster({ kick: { category: "skill", can_target: ["npc"] }, curse: { hostile: true, can_target: ["npc"] } });
+    c.type("kick");
+    c.type("kick guard");
+    c.type("ki guard");
+    assert.deepEqual(c.sent, [
+        "You don't know that spell.\r\n", "You don't know that spell.\r\n", "You don't know that spell.\r\n"]);
+    assert.deepEqual(c.queued, []);
+    assert.deepEqual(c.engaged, []);
+});
+
+test("a spell typed by its full name is found before any prefix", () => {
+    // cure_light is learned first, so a prefix search for "cure" would reach it before
+    // cure. Only the exact match gets this right.
+    const c = caster({ cure_light: { hostile: false, can_target: ["self"] }, cure: { hostile: false, can_target: ["self"] } });
+    c.type("cure light");
+    c.type("cure");
+    assert.deepEqual(c.queued, [["cure_light", "me"], ["cure", "me"]]);
+});
+
+test("a passive spell works on its own and is not cast, at a target or at no one", () => {
+    const c = caster({ second_cast: { name: "Second Cast", type: "passive" } });
+    c.type("second cast");
+    c.type("second cast guard");
+    c.type("sec");
+    assert.deepEqual(c.sent, [
+        "Second Cast works on its own. You do not cast it.\r\n",
+        "Second Cast works on its own. You do not cast it.\r\n",
+        "Second Cast works on its own. You do not cast it.\r\n"]);
+    assert.deepEqual(c.queued, []);
+    assert.deepEqual(c.engaged, []);
+});
+
 test("core says for each of its own spells whether it is hostile", () => {
     const { registered } = caster({});
     const said = Object.fromEntries(Object.entries(registered).map(([id, def]) => [id, def.hostile]));

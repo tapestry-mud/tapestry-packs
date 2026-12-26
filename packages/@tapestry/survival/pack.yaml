@@ -1,5 +1,5 @@
 name: "@tapestry/survival"
-version: "0.1.6"
+version: "0.2.0"
 type: module
 display_name: "Tapestry Survival"
 description: "Sustenance system: hunger drain, eat/drink commands, and hunger-based regen scaling. Depends on the kernel schedule primitive."
@@ -7,8 +7,12 @@ author: "Tapestry"
 license: "AGPL-3.0"
 engine: ">=0.1.25"
 validation: strict
+# 0.2.0 no longer applies core:instant-heal or core:instant-restore: core 0.2.1 does,
+# and both doing it would heal a player twice. So this needs core 0.2.1 or later. The
+# minor bump keeps a world on survival ^0.1 with an older core on 0.1.6, which still
+# carries the healing that world relies on.
 dependencies:
-  "@tapestry/core": "^0.1.4"
+  "@tapestry/core": "^0.2.1"
 active: true
 load_order: 5
 

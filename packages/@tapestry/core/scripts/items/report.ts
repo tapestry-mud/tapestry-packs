@@ -1,4 +1,5 @@
 import * as tapestry from "@tapestry/engine";
+import { describeInstantEffect } from "./consumable-effects.js";
 // One place that turns an item report into lines. EXAMINE, COMPARE and identify all
 // read reports from tapestry.inventory (examineItem, compareItems, identifyItem) and
 // print through here, so the three can never tell a player different numbers.
@@ -120,11 +121,23 @@ export function identifiedLines(identified) {
     }
 
     if (identified.consumeMethod) { lines.push('Used by: ' + identified.consumeMethod); }
-    if (identified.effectId) {
+    // An effect core applies itself says what it does: "Effect: restores 25 HP". Any
+    // other effect is named. Either way, each value its author gave it that the first
+    // line did not already say gets a line of its own ("Effect proficiency: 10"), so
+    // nothing authored is left out of the report.
+    var effectData = identified.effectData || [];
+    var plainEffect = identified.effectId ? describeInstantEffect(identified.effectId, effectData) : null;
+    if (plainEffect) {
+        lines.push('Effect: ' + plainEffect.text);
+    } else if (identified.effectId) {
         var effectLine = 'Effect: ' + String(identified.effectId).split('_').join(' ');
         if (identified.effectDuration) { effectLine += ', lasting ' + identified.effectDuration + ' ticks'; }
         lines.push(effectLine);
     }
+    effectData.forEach(function(entry) {
+        if (plainEffect && entry.key === plainEffect.key) { return; }
+        lines.push('Effect ' + String(entry.key).split('_').join(' ') + ': ' + entry.value);
+    });
 
     (identified.notes || []).forEach(function(note) { lines.push(note); });
     return lines;

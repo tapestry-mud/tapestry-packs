@@ -87,12 +87,12 @@ tapestry.events.on('sustenance.reminder', function(evt) {
 });
 
 tapestry.events.on('item.consumed', function(evt) {
-    var effectId = evt.data.effectId;
-    var effectData = evt.data.effectData;
     var entityId = evt.data.entityId;
 
     // Nutrition applies only to eating (a 'cook' consume must not feed).
-    // instant-heal / instant-restore below stay method-agnostic.
+    // Nothing else happens here. core:instant-heal and core:instant-restore are applied
+    // by @tapestry/core, the one place that does: applying them here too would heal a
+    // player twice.
     if (evt.data.consumeMethod === 'eat') {
         // Number() is required: values read off evt.data arrive CLR-wrapped, so a bare
         // `current + sustenanceValue` would string-concatenate instead of add.
@@ -100,24 +100,6 @@ tapestry.events.on('item.consumed', function(evt) {
         if (sustenanceValue > 0) {
             var current = Number(getSustenanceValue(entityId)) || 0;
             tapestry.world.setProperty(entityId, 'sustenance', Math.min(100, current + sustenanceValue));
-        }
-    }
-
-    if (effectId === 'core:instant-heal' && effectData) {
-        var healHp = effectData.heal_hp || 0;
-        if (healHp > 0) {
-            tapestry.stats.addVital(entityId, 'hp', healHp);
-            tapestry.world.send(entityId,
-                'You feel a warm surge of healing energy. (+' + healHp + ' HP)\r\n');
-        }
-    }
-
-    if (effectId === 'core:instant-restore' && effectData) {
-        var healResource = effectData.heal_resource || 0;
-        if (healResource > 0) {
-            tapestry.stats.addVital(entityId, 'resource', healResource);
-            tapestry.world.send(entityId,
-                'You feel your power restored. (+' + healResource + ')\r\n');
         }
     }
 });

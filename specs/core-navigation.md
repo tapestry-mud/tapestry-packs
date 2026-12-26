@@ -1,6 +1,6 @@
 ---
 capability: core-navigation
-last-updated: 2026-12-24
+last-updated: 2026-12-25
 ---
 
 # core-navigation
@@ -93,7 +93,7 @@ version, width, quit).
   (packages/@tapestry/core/scripts/commands/look.ts:152-166)
 
 - "look <target>" / "examine" (aliases: ex, exa) with a visible target delegates to
-  lookAtTarget. Inventory items show name, slot, weight, rarity, and modifiers. Room
+  lookAtTarget. Inventory items show name, description, slot, weight, rarity, and modifiers. Room
   entities (npc/player/container) show a bracketed name header, description, health tier,
   and worn-equipment list.
   (packages/@tapestry/core/scripts/commands/look.ts:71-149; packages/@tapestry/core/scripts/commands/look.ts:275-289)
@@ -110,11 +110,15 @@ version, width, quit).
   modifiers: `Damage: 2d4+1 (average 6)` and, when the item authors a damage type,
   `Damage type: pierce`. Both come from the `damage` block of the engine's item report, which
   reads the dice combat reads. LOOK at an item shares the renderer, so it shows them too.
-  (packages/@tapestry/core/scripts/items/report.ts:27-45; packages/@tapestry/core/scripts/commands/look.ts:77-79)
+  (packages/@tapestry/core/scripts/items/report.ts:28-46; packages/@tapestry/core/scripts/commands/look.ts:77-79)
+- A carried item shows its authored `description` under the name banner, before the stat
+  lines, the same place the room-floor branch shows it. An item with no description shows
+  what it showed before. Covered by `tests/look.test.mjs`.
+  (packages/@tapestry/core/scripts/commands/look.ts:88-92)
 - For an item on the room floor, the stats come from `tapestry.inventory.inspectItem` by id,
   so a worn item with the same name cannot answer for it. On an engine without
   `inspectItem` it falls back to `examineItem` by name, guarded by an id check.
-  (packages/@tapestry/core/scripts/commands/look.ts:166-176)
+  (packages/@tapestry/core/scripts/commands/look.ts:171-181)
 
 - Health tiers for NPCs and players are determined by HP percentage: >=100% "is in
   perfect health", >=75% "has a few scratches", >=50% "has some small wounds", >=35% "is
@@ -301,6 +305,7 @@ version, width, quit).
 
 ## Change Log
 
+- 2026-12-25 [instant-effects-in-core](changes/2026-12-25-instant-effects-in-core.md) - EXAMINE shows a carried item's authored description under its name
 - 2026-12-24 [item-inspection](changes/2026-12-24-item-inspection.md) - EXAMINE shows a weapon's damage dice, average and damage type through the shared scripts/items/report.ts
 - 2026-07-25 [hub-threads-core](changes/2026-07-25-hub-threads-core.md) - recall honors the player recall_room_id property (hub-pointable); gear-legibility renderItemStats now shows slot/rarity/modifiers on room-floor items too
 - 2026-07-22 [flow-scratch-migration](changes/2026-07-22-flow-scratch-migration.md) - link/unlink wizards keep per-step working memory in entity.scratch (engine >=0.1.50) instead of the entity property bag, so completed flows leave no link_*/unlink_* residue in player.yaml

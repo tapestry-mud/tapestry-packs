@@ -1,6 +1,6 @@
 ---
 capability: core-abilities
-last-updated: 2026-12-24
+last-updated: 2026-12-25
 ---
 
 # core-abilities
@@ -57,11 +57,11 @@ six passive abilities, and one dedicated rescue skill, plus the `practice`, `tre
 - `identify` (resource_cost: 20, `hostile: false`, `variance: 0`, `can_target: ["item"]`)
   prints the identify report for one carried or worn item through `identifyFor` in
   `scripts/items/report.ts`: the EXAMINE lines, then hit bonus, attack speed, armor by
-  damage type, charges, how the item is used, its effect, and the item's authored `identify`
-  lines, or "Nothing more is hidden in it." Variance 0 means it cannot miss: reading an item
+  damage type, charges, how the item is used, its effect and how much it does, and the
+  item's authored `identify` lines, or "Nothing more is hidden in it." Variance 0 means it cannot miss: reading an item
   is not an attack. Core registers the spell only. Which class learns it is the world pack's
   choice.
-  (packages/@tapestry/core/scripts/abilities/identify.ts:15-32; packages/@tapestry/core/scripts/items/report.ts:98-161)
+  (packages/@tapestry/core/scripts/abilities/identify.ts:15-32; packages/@tapestry/core/scripts/items/report.ts:99-174)
 - `scripts/index.ts` is core's cross-pack entry. It exports `identifyFor` and the report
   line builders, so a world pack's own spell, consumable or quest script can run the same
   Identify effect with `import { identifyFor } from "@tapestry/core"`.
@@ -148,36 +148,43 @@ six passive abilities, and one dedicated rescue skill, plus the `practice`, `tre
 - CAST is the only way to use a spell. The engine gives a spell no command of its own
   (skills keep theirs), so the command accepts the `mob` role as well as `player`: a
   creature that fights with a spell issues `cast <spell>` in its `battle_commands`.
-  (packages/@tapestry/core/scripts/abilities/spells.ts:226-233)
+  (packages/@tapestry/core/scripts/abilities/spells.ts:229-236)
 - Whether casting at someone else starts a fight is the spell's own `hostile` word, read
   from `tapestry.abilities.getDefinition`. A hostile spell aimed at another creature, cast
   out of combat, engages first. A spell that is not hostile is queued and starts nothing.
   Core keeps no list of spell names for this.
-  (packages/@tapestry/core/scripts/abilities/spells.ts:304-313)
+  (packages/@tapestry/core/scripts/abilities/spells.ts:315-324)
 - A spell whose `can_target` includes `"item"` takes its target from what the caster carries
   or wears (the engine's `held` argument type). With no target the command asks which item;
   with a word that names nothing held it says so. It never falls back to a creature or to
   the caster.
-  (packages/@tapestry/core/scripts/abilities/spells.ts:257-272)
+  (packages/@tapestry/core/scripts/abilities/spells.ts:268-283)
 
 - The `cast` command (alias `c`) accepts a free-text argument
   `spell_and_target`. Spell resolution uses `resolveSpellName`, which
   first tries an exact underscore-joined multi-word match against the
   entity's learned proficiencies (longest prefix first), then falls back
-  to prefix matching against learned spell IDs and display names.
-  (packages/@tapestry/core/scripts/abilities/spells.ts:14-53; packages/@tapestry/core/scripts/abilities/spells.ts:208-275)
+  to prefix matching against learned spell IDs and display names. Both
+  matches accept only an ability whose category is `spell`. A skill the
+  caster knows is not a spell: `cast kick` answers "You don't know that
+  spell." and does not go on to ask for a target.
+  (packages/@tapestry/core/scripts/abilities/spells.ts:16-58; packages/@tapestry/core/scripts/abilities/spells.ts:232-328)
+- A passive spell (second cast) is not cast. It fires by itself in a fight, so
+  `cast second cast`, with a target or without, answers "Second Cast works on
+  its own. You do not cast it." and queues nothing.
+  (packages/@tapestry/core/scripts/abilities/spells.ts:253-260)
 - If no target is supplied and the caster is in combat, the first active
   combatant is used as the implicit target (for spells that can target NPCs).
-  (packages/@tapestry/core/scripts/abilities/spells.ts:244-253)
+  (packages/@tapestry/core/scripts/abilities/spells.ts:294-303)
 - If no target is resolved and the spell has `"self"` in `can_target`,
   the caster becomes the target automatically.
-  (packages/@tapestry/core/scripts/abilities/spells.ts:255-258)
+  (packages/@tapestry/core/scripts/abilities/spells.ts:305-313)
 - Casting a spell against a target other than self engages combat if the
   caster is not already in it; if `combat.engage` does not return "ok"
   the cast is blocked.
-  (packages/@tapestry/core/scripts/abilities/spells.ts:265-271)
+  (packages/@tapestry/core/scripts/abilities/spells.ts:317-324)
 - The resolved spell is queued via `tapestry.abilities.queue`.
-  (packages/@tapestry/core/scripts/abilities/spells.ts:273)
+  (packages/@tapestry/core/scripts/abilities/spells.ts:326)
 
 ### Practice command
 
@@ -273,4 +280,5 @@ six passive abilities, and one dedicated rescue skill, plus the `practice`, `tre
 
 ## Change Log
 
+- 2026-12-25 [instant-effects-in-core](changes/2026-12-25-instant-effects-in-core.md) - CAST matches spells only, by exact name as well as by prefix; identify reports how much a consumable's effect does
 - 2026-12-24 [item-inspection](changes/2026-12-24-item-inspection.md) - identify spell; CAST resolves item targets among what the caster carries or wears, takes the mob role, and reads each spell's `hostile` word instead of a list of names

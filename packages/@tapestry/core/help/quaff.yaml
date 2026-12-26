@@ -13,6 +13,10 @@ body: |
   Unlike drink, which handles ordinary liquids, quaff is specifically
   for magic potions. The effect happens immediately on you.
 
-  Use examine on a potion before quaffing if you are unsure what it
-  does. Unknown potions are a risk.
-see_also: [recite, cast, character]
+  A healing draught tells you how much it restored. That can be less
+  than the draught holds if you were nearly whole when you drank it.
+
+  Use examine on a potion to read what its maker wrote about it. Use
+  identify to learn exactly what it does and how much. Unknown potions
+  are a risk.
+see_also: [recite, cast, identify, character]

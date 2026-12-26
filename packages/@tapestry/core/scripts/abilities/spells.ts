@@ -16,7 +16,9 @@ function findCastTarget(player, targetName) {
 function resolveSpellName(entityId, args) {
     // Returns { id: spellId, wordsConsumed: N } or null
 
-    // First try exact multi-word match (longest first)
+    // First try exact multi-word match (longest first). Only a spell counts: a caster
+    // who knows the kick skill has not learned a spell called kick, and CAST KICK must
+    // say so instead of asking who to cast it on. The prefix match below asks the same.
     for (var len = args.length; len >= 1; len--) {
         var candidate = [];
         for (var i = 0; i < len; i++) {
@@ -24,7 +26,8 @@ function resolveSpellName(entityId, args) {
         }
         var spellId = candidate.join("_");
         var prof = tapestry.abilities.getProficiency(entityId, spellId);
-        if (prof) {
+        var exactDef = prof ? tapestry.abilities.getDefinition(spellId) : null;
+        if (exactDef && exactDef.category === "spell") {
             return { id: spellId, wordsConsumed: len };
         }
     }
@@ -248,6 +251,14 @@ tapestry.commands.register({
         var remainingArgs = args.slice(match.wordsConsumed);
 
         var spellDef = tapestry.abilities.getDefinition(spellId);
+
+        // A passive spell (second cast) fires by itself in a fight. There is nothing to
+        // aim, so do not ask for a target or queue it.
+        if (spellDef && spellDef.type === "passive") {
+            player.send(spellDef.name + " works on its own. You do not cast it.\r\n");
+            return;
+        }
+
         var canTarget = (spellDef && spellDef.can_target) ? spellDef.can_target : [];
         var canSelfTarget = false;
         for (var i = 0; i < canTarget.length; i++) {

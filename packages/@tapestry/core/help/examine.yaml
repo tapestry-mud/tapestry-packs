@@ -10,7 +10,8 @@ syntax:
   - "exa [target]"
 body: |
   Examine gives a detailed description of an item or entity. For items,
-  this often includes stats, condition, flags, and any special properties.
+  this is what its maker wrote about it, then its slot, weight, rarity
+  and anything it adds to your stats.
   For NPCs and players, it shows equipment and visible details.
 
   Examine works on items in your inventory, items on the ground, items

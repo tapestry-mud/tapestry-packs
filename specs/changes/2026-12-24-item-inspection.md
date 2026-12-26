@@ -1,5 +1,5 @@
 ---
-release: unreleased
+release: 0.2.1
 specs: [core-navigation.md, core-inventory.md, core-abilities.md]
 ---
 
@@ -41,7 +41,7 @@ the world pack.
 
 - Needs an engine with the item inspection API (`damage` on the item report, `compareItems`,
   `wornInSlotOf`, `identifyItem`, the `held` argument type, and the death check that leaves
-  items alone). That is after engine 0.2.1.
+  items alone). That is engine 0.2.2.
 - The engine has no proc mechanic. A proc chance on an item is an authored `identify` line. If
   procs become a mechanic, the line and the mechanic must be kept in step by the author.
 - RECITE's target argument changed from a resolved creature to a word resolved in the handler.

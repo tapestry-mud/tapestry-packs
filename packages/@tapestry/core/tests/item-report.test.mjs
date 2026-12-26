@@ -12,10 +12,15 @@ function source(path) {
         .replace(/^export /gm, "");
 }
 
+// report.js reads how core's own consumable effects describe themselves.
+const REPORT = source("../dist/scripts/items/consumable-effects.js") + "\n" + source("../dist/scripts/items/report.js");
+
 function report() {
     const sent = [];
-    const context = { tapestry: { world: { send: (id, text) => sent.push(text) }, inventory: {} } };
-    runInNewContext(source("../dist/scripts/items/report.js"), context);
+    const context = { tapestry: {
+        world: { send: (id, text) => sent.push(text) }, inventory: {}, events: { on: () => {} },
+        stats: { getDisplayName: stat => stat === "resource" ? "Mana" : stat } } };
+    runInNewContext(REPORT, context);
     return { ...context, sent };
 }
 
@@ -95,6 +100,40 @@ test("identify adds what looking leaves out, authored lines last and as written"
         "Used by: zap", "Effect: frost bite, lasting 20 ticks", "Chill: 5 in 100 hits slow the target."]);
 });
 
+test("identify says how much a healing draught restores, not the effect's id", () => {
+    const { identifiedLines } = report();
+    assert.deepEqual([...identifiedLines({ ...nothing, charges: 1, maxCharges: 1, consumeMethod: "quaff",
+        effectId: "core:instant-heal", effectDuration: 0, effectData: [{ key: "heal_hp", value: "25" }] })],
+        ["Charges: 1 of 1", "Used by: quaff", "Effect: restores 25 HP"]);
+});
+
+test("identify names the resource a restoring draught fills", () => {
+    const { identifiedLines } = report();
+    assert.deepEqual([...identifiedLines({ ...nothing, consumeMethod: "quaff",
+        effectId: "core:instant-restore", effectData: [{ key: "heal_resource", value: "30" }] })],
+        ["Used by: quaff", "Effect: restores 30 Mana"]);
+});
+
+test("identify lists the authored numbers of an effect core does not own, one per line", () => {
+    const { identifiedLines } = report();
+    assert.deepEqual([...identifiedLines({ ...nothing, consumeMethod: "read", effectId: "core:grant-ability",
+        effectData: [{ key: "ability_id", value: "parry" }, { key: "proficiency", value: "10" }] })],
+        ["Used by: read", "Effect: core:grant-ability", "Effect ability id: parry", "Effect proficiency: 10"]);
+});
+
+test("a core effect that carries more than its amount still shows the rest", () => {
+    const { identifiedLines } = report();
+    assert.deepEqual([...identifiedLines({ ...nothing, effectId: "core:instant-heal",
+        effectData: [{ key: "heal_hp", value: "25" }, { key: "tastes_of", value: "cherries" }] })],
+        ["Effect: restores 25 HP", "Effect tastes of: cherries"]);
+});
+
+test("a healing effect with no amount authored falls back to its id", () => {
+    const { identifiedLines } = report();
+    assert.deepEqual([...identifiedLines({ ...nothing, effectId: "core:instant-heal", effectData: [] })],
+        ["Effect: core:instant-heal"]);
+});
+
 test("identify on an item with no secrets says so", () => {
     const { identifyLines } = report();
     assert.deepEqual([...identifyLines({ ...hat, identified: nothing })], ["Slot: Head", "Nothing more is hidden in it."]);
@@ -119,6 +158,7 @@ function compare({ worn = [], held = {}, location = "inventory" } = {}) {
     let command;
     const tapestry = {
         world: { send: (id, text) => out.sent.push(text) },
+        events: { on: () => {} },
         commands: { register: cmd => { command = cmd; } },
         args: { resolve: (id, word, type) => { assert.equal(type, "held"); return held[word] ?? null; } },
         flows: { trigger: (id, name, seed) => { out.flow = { name, seed }; } },
@@ -131,7 +171,7 @@ function compare({ worn = [], held = {}, location = "inventory" } = {}) {
             }
         }
     };
-    runInNewContext(source("../dist/scripts/items/report.js") + "\n" + source("../dist/scripts/commands/compare.js"), { tapestry });
+    runInNewContext(REPORT + "\n" + source("../dist/scripts/commands/compare.js"), { tapestry });
     out.run = rest => command.handler({ entityId: "me", send: text => out.sent.push(text) },
         { item: { id: "sword", name: "a sword", keyword: "sword" }, rest });
     return out;

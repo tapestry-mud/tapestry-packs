@@ -1,6 +1,6 @@
 ---
 capability: core-inventory
-last-updated: 2026-12-24
+last-updated: 2026-12-25
 ---
 
 # core-inventory
@@ -126,6 +126,34 @@ access to loot on player corpses. All commands live in
 - Non-potion items (wrong `consume_method`) are rejected with "You can't quaff that."
   (packages/@tapestry/core/scripts/commands/quaff.ts:13-14)
 
+### instant consumable effects
+
+- Core applies the two consumable effects that happen at once, on the engine's
+  `item.consumed` event: `core:instant-heal` adds `effect_data.heal_hp` to HP, and
+  `core:instant-restore` adds `effect_data.heal_resource` to the resource. Neither looks at
+  how the item was consumed. A world needs no other pack for a healing draught to heal.
+  (packages/@tapestry/core/scripts/items/consumable-effects.ts:19-34; packages/@tapestry/core/scripts/items/consumable-effects.ts:64-81)
+- The consumer is told what actually went in, measured from the vital before and after the
+  change: a 25 HP draught drunk 10 HP short of full says `(+10 HP)`. When nothing went in,
+  each effect has a sentence of its own that says so ("A warm surge passes through you and
+  restores nothing.") and the line shows `(+0 HP)`. The resource is named by
+  `tapestry.stats.getDisplayName('resource')`. The amount goes through `Number()` because
+  values read off an event arrive CLR-wrapped. A missing, zero, negative or non-numeric
+  amount does nothing and says nothing.
+  (packages/@tapestry/core/scripts/items/consumable-effects.ts:36-46; packages/@tapestry/core/scripts/items/consumable-effects.ts:64-81)
+- This is the only place the two effects are applied. `@tapestry/survival` applied them
+  before its 0.2.0 and no longer carries the code, so a world that loads both packs heals
+  once. `tests/consumable-effects.test.mjs` loads both compiled packs into one context and
+  asserts one draught changes the vital once.
+  (packages/@tapestry/core/scripts/items/consumable-effects.ts:1-13)
+- `describeInstantEffect` gives the identify report its words for these two effects, and
+  the `effect_data` key it read them from: `Effect: restores 25 HP`. For any other effect
+  the report names the `effect_id` as before. Either way, each `effect_data` entry the
+  first line did not already say gets a line of its own (`Effect proficiency: 10`), so
+  nothing the engine reports is left out. The engine reports plain values only: a number,
+  a word, true or false.
+  (packages/@tapestry/core/scripts/items/consumable-effects.ts:48-62; packages/@tapestry/core/scripts/items/report.ts:124-140)
+
 ### recite
 
 - Registered under category `social`; available to role `player`.
@@ -141,7 +169,7 @@ access to loot on player corpses. All commands live in
   in `scripts/items/report.ts`, the same function the Identify spell calls. A scroll of
   identify with no item named, an item not held, or itself as the target is refused and not
   consumed.
-  (packages/@tapestry/core/scripts/commands/recite.ts:4-11; packages/@tapestry/core/scripts/items/report.ts:156-161)
+  (packages/@tapestry/core/scripts/commands/recite.ts:4-11; packages/@tapestry/core/scripts/items/report.ts:169-174)
 
 ### compare
 
@@ -162,7 +190,7 @@ access to loot on player corpses. All commands live in
   changes. Every line is a full sentence that starts with its label, with no columns, so it
   reads the same on a screen reader. It states which side each number favours and never which
   item is better.
-  (packages/@tapestry/core/scripts/items/report.ts:67-96)
+  (packages/@tapestry/core/scripts/items/report.ts:68-97)
 - Covered by `tests/item-report.test.mjs` (report lines and COMPARE's argument handling) and
   `tests/cast.test.mjs`, run with `node --test` against the compiled `dist/`.
 
@@ -246,6 +274,7 @@ access to loot on player corpses. All commands live in
 
 ## Change Log
 
+- 2026-12-25 [instant-effects-in-core](changes/2026-12-25-instant-effects-in-core.md) - core applies core:instant-heal and core:instant-restore and reports the amount actually restored; identify reports how much a consumable's effect does
 - 2026-12-24 [item-inspection](changes/2026-12-24-item-inspection.md) - COMPARE command and choice flow; RECITE resolves its target in the handler and runs the identify item effect
 - 2026-07-03 [vocabulary-consolidation](changes/2026-07-03-vocabulary-consolidation.md) - fill sources carry liquid on fill_type; fill_source property removed (tag stays); drink retired for drinkable; redundant no_get dropped where fixture implies it
 - None on record.

@@ -85,6 +85,11 @@ function lookAtTarget(actor, resolved) {
         var item = tapestry.inventory.examineItem(actor.entityId, resolved.name);
         if (item) {
             actor.send('\r\n<highlight>--- ' + item.name + ' ---</highlight>\r\n');
+            // What the author wrote about it, under the name, the same place the
+            // room-floor branch below puts it. A carried sword or draught used to show
+            // its numbers and nothing else.
+            var invDescription = tapestry.world.getProperty(item.id, 'description');
+            if (invDescription) { actor.send('  ' + invDescription + '\r\n'); }
             renderItemStats(actor, item);
             // A readable surface carries its content in `text`, not `description` (that is
             // what `read` prints). Without this, looking at a readable fixture renders an

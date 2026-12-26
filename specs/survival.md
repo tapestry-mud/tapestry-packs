@@ -1,13 +1,13 @@
 ---
 capability: survival
-last-updated: 2026-06-20
+last-updated: 2026-12-25
 ---
 
 # Capability Spec: survival
 
-Pack: `@tapestry/survival` v0.1.3
+Pack: `@tapestry/survival` v0.2.0
 Engine requirement: `>=0.1.25`
-Depends on: `@tapestry/core ^0.1.4`
+Depends on: `@tapestry/core ^0.2.1`
 
 ## Overview
 
@@ -31,7 +31,7 @@ as cooking to import.
 - On `character.created` and `player.login`, sustenance is seeded to 100 if and only if
   the property is currently `null` or `undefined`. This is idempotent and does not
   overwrite a loaded or famished value.
-  (packages/@tapestry/survival/scripts/sustenance.ts:140-148)
+  (packages/@tapestry/survival/scripts/sustenance.ts:122-130)
 
 ### Drain schedule
 
@@ -80,7 +80,7 @@ as cooking to import.
   - `full`: 1.0 (no change)
   - `hungry`: 0.5 (half regen)
   - `famished`: 0.0 (regen cancelled via `evt.cancel()`)
-  (packages/@tapestry/survival/scripts/sustenance.ts:125-135)
+  (packages/@tapestry/survival/scripts/sustenance.ts:107-116)
 
 ### eat command
 
@@ -102,15 +102,12 @@ as cooking to import.
 
 ### instant effects on item.consumed
 
-- If `effectId` is `'core:instant-heal'` and `effectData.heal_hp > 0`, the player
-  receives that many HP and a message showing the amount.
-  (packages/@tapestry/survival/scripts/sustenance.ts:106-113)
-- If `effectId` is `'core:instant-restore'` and `effectData.heal_resource > 0`, the
-  player's resource vital is increased by that amount.
-  (packages/@tapestry/survival/scripts/sustenance.ts:115-123)
-- These effects are not gated on `consumeMethod`; they apply regardless of how the item
-  is consumed.
-  (packages/@tapestry/survival/scripts/sustenance.ts:106; packages/@tapestry/survival/scripts/sustenance.ts:115)
+- The survival pack applies no instant effect. `core:instant-heal` and
+  `core:instant-restore` are applied by `@tapestry/core` (see core-inventory, "instant
+  consumable effects"). Survival applied them before 0.2.0; carrying the code in both packs
+  would heal a player twice, so it was removed here and survival now depends on core
+  `^0.2.1`, the first core that applies them.
+  (packages/@tapestry/survival/scripts/sustenance.ts:92-95; packages/@tapestry/survival/pack.yaml:10-15)
 
 ### drink command
 
@@ -140,12 +137,12 @@ cross-pack `import { ... } from "@tapestry/survival"` resolves to.
 
 - `getHungerTier(entityId)` -- native function export returning `'full'`, `'hungry'`, or
   `'famished'`.
-  (packages/@tapestry/survival/scripts/sustenance.ts:150-152)
+  (packages/@tapestry/survival/scripts/sustenance.ts:132-134)
 - `applyWellFedBuff(entityId, durationTicks)` -- native function export that applies a
   `well-fed` effect for the given number of ticks with flags `['well_fed']` and sends the
   player "You feel well-fed and satisfied." Callers import it over a declared dependency
   on `@tapestry/survival`.
-  (packages/@tapestry/survival/scripts/sustenance.ts:154-157)
+  (packages/@tapestry/survival/scripts/sustenance.ts:136-139)
 
 ## Rejected and Reverted
 
@@ -153,4 +150,5 @@ cross-pack `import { ... } from "@tapestry/survival"` resolves to.
 
 ## Change Log
 
+- 2026-12-25 [instant-effects-in-core](changes/2026-12-25-instant-effects-in-core.md) - instant heal and restore are applied by core and no longer here; survival 0.2.0 depends on core ^0.2.1
 - 2026-06-20 [pack-script-esm](changes/2026-06-20-pack-script-esm.md)
