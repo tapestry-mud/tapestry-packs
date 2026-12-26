@@ -43,10 +43,11 @@ used to ask for a target, and given one, queued the passive.
 
 ## Notes
 
-- Versions: core 0.2.1 needs engine 0.2.2 (the inspection API, the `hostile` field, and
-  `effectData` on `identifyItem`). Engine 0.2.2 is also what lets a draught keep its amount
-  through a logout: before it, `effect_data` was dropped by every save, so a carried
-  draught healed nothing after a reload whichever pack applied the effect. Core 0.2.1 is a
+- Versions: core 0.2.1 needs engine 0.2.3 (the inspection API, the `hostile` field, and
+  `effectData` on `identifyItem`). Engine 0.2.2 was tagged and never published. Engine 0.2.3
+  is also what lets a draught keep its amount through a logout: before it, `effect_data` was
+  dropped by every save, so a carried draught healed nothing after a reload whichever pack
+  applied the effect. From 0.2.3 a saved item holds its own `effect_data`. Core 0.2.1 is a
   patch number that needs a newer engine. That is safe only because no world reaches core
   0.2.x through a range: the one world on it pins `0.2.0` exactly. Survival is 0.2.0 and depends on core `^0.2.1`. The minor
   bump matters: a world on survival `^0.1` with core `^0.1` keeps survival 0.1.6, which

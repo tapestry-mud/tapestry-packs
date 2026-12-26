@@ -14,10 +14,11 @@ license: "AGPL-3.0"
 # QUESTS read tapestry.interactions and the quest line, and kill credit arrives as
 # an event. The minor bump keeps worlds on a ^0.1 range from picking this up on an
 # older engine.
-# 0.2.1 needs engine 0.2.2: EXAMINE, COMPARE and identify read the item inspection API
+# 0.2.1 needs engine 0.2.3: EXAMINE, COMPARE and identify read the item inspection API
 # (tapestry.inventory.inspectItem, compareItems, wornInSlotOf, identifyItem and the
-# `held` argument type), and CAST reads each spell's `hostile` word.
-engine: ">=0.2.2"
+# `held` argument type), CAST reads each spell's `hostile` word, and a healing draught
+# keeps its amount through a save. Engine 0.2.2 was tagged and never published.
+engine: ">=0.2.3"
 validation: strict
 active: true
 load_order: 0
