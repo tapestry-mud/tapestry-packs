@@ -32,7 +32,9 @@ and shows the shimmering-ward refusal; the SAME reusable staff from the steps
 above (never consumed) dispels it; attacking again lands real damage and HP
 drops. `Wait for` (not a fixed-count assert) rides out the auto-attack's
 miss/hit variance - the loop keeps swinging every pulse until a hit satisfies
-the assertion, so a stray miss can't flake the test.
+the assertion, so a stray miss can't flake the test. That only holds if the text
+is one a miss cannot print: "Your punch misses a training dummy." also ends in
+the target's name, so step 64 waits on a damage verb, not on the name alone.
 
 Fix-up (review findings 1+2 on the Task 10 commit): the gate moved from
 `combat.hit` (melee-only) to `entity.vital.changed` (every HP write funnels
@@ -132,7 +134,7 @@ run unchanged.
 61. Assert Gamemaster sees: `HP 99999/99999`
 62. Wanderer: `dispel`
 63. Assert Wanderer sees: `You level a staff of dispel ward. The ward parts with a sound like tearing cloth.`
-64. Wait for Wanderer sees: `a training dummy.`
+64. Wait for Wanderer sees: `barely scratches a training dummy.`
 65. Gamemaster: `inspect dummy`
 66. Assert Gamemaster does not see: `HP 99999/99999`
 67. Gamemaster: `purge npc`
